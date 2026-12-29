@@ -47,3 +47,4 @@ details{text-align:center}summary{min-height:44px;display:grid;place-items:cente
 [hidden]{display:none!important}
 .c h3,.c>.m,label{text-align:center}h3,b,.bar span,h1{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:14 5 5;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:5;overflow-wrap:anywhere}.n,.n b,b.n{hyphens:none;-webkit-hyphens:none;overflow-wrap:normal}
 #rk .seg{display:flex}#rk .seg button{flex:1 1 auto;padding:0 2px;font-size:13px}
+input[type=date]{text-align:center;min-width:0}input::-webkit-date-and-time-value{text-align:center}
