@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import { Button, IconButton, TextButton } from '../../components/buttons';
-import { CheckMark } from '../../components/CheckMark';
+import { CheckableRow } from '../../components/CheckableRow';
 import { PageHeader, SectionTitle } from '../../components/layout';
 import { NutritionStats } from '../../components/numbers';
 import { findRecipe } from '../../domain/nutrition';
@@ -8,23 +7,6 @@ import { useWakeLock } from '../../hooks/useWakeLock';
 import { openMealSheet } from '../../stores/mealSheet';
 import { updateView, type ViewOf } from '../../stores/navigation';
 import { formatNumber, pluralize } from '../../utils/format';
-
-interface CheckableRowProps {
-  isChecked: boolean;
-  onToggle: () => void;
-  number?: number;
-  children: ReactNode;
-  right?: ReactNode;
-}
-
-/** Zutat oder Schritt zum Abhaken */
-const CheckableRow = ({ isChecked, onToggle, number, children, right }: CheckableRowProps) => (
-  <button type="button" className="row" aria-pressed={isChecked} onClick={onToggle}>
-    <CheckMark isChecked={isChecked} number={number} />
-    <div>{children}</div>
-    {right}
-  </button>
-);
 
 /** Knopf, der das Display beim Kochen anlässt */
 function WakeLockButton() {

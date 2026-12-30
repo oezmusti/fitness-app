@@ -56,6 +56,8 @@ export type View =
   | ({ page: 'barcode' } & FoodEntryState)
   | { page: 'newDish'; name?: string; query?: string; portions?: FoodPortion[]; missingText?: string }
   | { page: 'recipes'; category?: string; search?: string; date?: IsoDate }
+  | { page: 'subs'; category?: string; date?: IsoDate }
+  | { page: 'editSubs' }
   | { page: 'recipe'; recipeId: string; portions?: number; checkedIds?: string[] }
   | { page: 'progress'; exerciseName?: string }
   | { page: 'monthlyReport'; month?: IsoMonth }
@@ -84,6 +86,7 @@ const MAIN_PAGES: PageName[] = [
   'calendar',
   'exercises',
   'foodDiary',
+  'subs',
   'recipes',
   'progress',
 ];

@@ -42,8 +42,9 @@ export function hasEntries({
   weights,
   profile,
   plans,
+  supplements = [],
 }: AppData) {
   const hasChangedPlans = JSON.stringify(plans) !== JSON.stringify(createEmptyData().plans);
-  const lists = [workouts, foodLog, ownFoods, weights];
+  const lists = [workouts, foodLog, ownFoods, weights, supplements];
   return lists.some(list => list.length > 0) || Boolean(currentWorkout ?? profile) || hasChangedPlans;
 }

@@ -33,6 +33,8 @@ const TAB_OF_PAGE: Record<PageName, TabPage> = {
   newDish: 'foodDiary',
   barcode: 'foodDiary',
   recipes: 'foodDiary',
+  subs: 'foodDiary',
+  editSubs: 'foodDiary',
   recipe: 'foodDiary',
   progress: 'progress',
   monthlyReport: 'progress',

@@ -195,6 +195,17 @@ export interface DailyGoal {
   isAutomatic?: boolean;
 }
 
+export interface Supplement {
+  id: string;
+  name: string;
+  dose: string;
+}
+
+export interface SupplementDay {
+  date: IsoDate;
+  takenIds: string[];
+}
+
 /* Alles, was auf dem Gerät gespeichert wird */
 
 export interface AppData {
@@ -214,4 +225,6 @@ export interface AppData {
   restSeconds?: number;
   lastBackup?: IsoDate;
   isSample?: boolean;
+  supplements?: Supplement[];
+  supplementLog?: SupplementDay[];
 }

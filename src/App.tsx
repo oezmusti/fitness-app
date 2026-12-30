@@ -8,6 +8,7 @@ import { useSwipeBack } from './hooks/useSwipeBack';
 import { useToday } from './hooks/useToday';
 import { AddFoodPage } from './pages/food/AddFoodPage';
 import { BarcodePage } from './pages/food/BarcodePage';
+import { EditSubsPage } from './pages/food/EditSubsPage';
 import { FoodDiaryPage } from './pages/food/FoodDiaryPage';
 import { FoodItemPage } from './pages/food/FoodItemPage';
 import { MealSheet } from './pages/food/MealSheet';
@@ -15,6 +16,7 @@ import { NewDishPage } from './pages/food/NewDishPage';
 import { NewProductPage } from './pages/food/NewProductPage';
 import { RecipePage } from './pages/food/RecipePage';
 import { RecipesPage } from './pages/food/RecipesPage';
+import { SubPage } from './pages/food/SubPage';
 import { ProfilePage } from './pages/profile/ProfilePage';
 import { MonthlyReportPage } from './pages/progress/MonthlyReportPage';
 import { ProgressPage } from './pages/progress/ProgressPage';
@@ -59,6 +61,8 @@ const PAGES: { [Page in PageName]: ComponentType<{ view: ViewOf<Page> }> } = {
   monthlyReport: MonthlyReportPage,
   profile: ProfilePage,
   settings: SettingsPage,
+  subs: SubPage,
+  editSubs: EditSubsPage,
 };
 
 /** Danach sind alle Animationen eines Seitenwechsels vorbei. */
