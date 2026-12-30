@@ -5,7 +5,21 @@ import { fromStorageFormat, toStorageFormat } from './storageFormat';
 /** Erfundener Stand, wie ihn Version 1.6 gespeichert hat. So sehen auch alte Backups aus. */
 const STORED_BY_OLD_VERSION = {
   v: 1,
-  plans: [{ id: 'p1', name: 'Plan', units: [{ name: 'Push', ex: [['Bankdrücken', 4, '6–10']] }] }],
+  plans: [
+    {
+      id: 'p1',
+      name: 'Plan',
+      units: [
+        {
+          name: 'Push',
+          ex: [
+            ['Bankdrücken', 4, '6–10'],
+            ['Kniebeuge', 3, '8', 1],
+          ],
+        },
+      ],
+    },
+  ],
   active: 'p1',
   log: [{ id: 'a', d: '2026-12-01', unit: 'Push', ex: [{ n: 'Bankdrücken', sets: [[50, 8]] }] }],
   cur: { unit: 'Push', ex: [{ n: 'Bankdrücken', rep: '6–10', sets: [{ kg: '52,5', r: '', ok: false }] }] },

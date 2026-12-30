@@ -52,7 +52,7 @@ export function PlannedExerciseList({ exercises }: { exercises: PlannedExercise[
   const { workouts } = useAppData();
   return (
     <div className="list">
-      {exercises.map(({ name, sets, reps }, index) => {
+      {exercises.map(({ name, sets, reps, warmUpSets }, index) => {
         const lastSets = getLastSets(workouts, name);
         return (
           <ExerciseRow
@@ -65,6 +65,7 @@ export function PlannedExerciseList({ exercises }: { exercises: PlannedExercise[
             }
           >
             <MuscleSummary exerciseName={name} />
+            {warmUpSets && <span className="warm-up">Mit Aufwärmsatz</span>}
             {lastSets && <span className="muted number">Zuletzt {formatSets(lastSets)}</span>}
           </ExerciseRow>
         );

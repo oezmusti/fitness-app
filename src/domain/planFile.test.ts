@@ -6,7 +6,11 @@ import { createPlanFileContent, createPlanFileName, parsePlanFile } from './plan
 const plan: TrainingPlan = {
   id: 'original',
   name: 'Drücken & Übung',
-  units: [createUnit('Push'), createUnit('Ganzkörper', true)],
+  units: [
+    createUnit('Push'),
+    createUnit('Ganzkörper', true),
+    { name: 'Beine', exercises: [{ name: 'Kniebeuge', sets: 3, reps: '8–12', warmUpSets: 1 }] },
+  ],
 };
 
 test('ein weitergegebener Plan kommt vollständig an und bekommt eine eigene id', () => {

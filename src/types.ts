@@ -52,6 +52,8 @@ export interface PlannedExercise {
   sets: number;
   /** Zielbereich, zum Beispiel '8–12' */
   reps: string;
+  /** Anzahl der Aufwärmsätze, zusätzlich zu sets */
+  warmUpSets?: number;
 }
 
 export interface TrainingUnit {
@@ -72,7 +74,10 @@ export interface PerformedSet {
 
 export interface PerformedExercise {
   name: string;
+  /** Nur Arbeitssätze. Alle Auswertungen rechnen damit. */
   sets: PerformedSet[];
+  /** Aufwärmsätze stehen getrennt, damit sie in keine Auswertung kommen. */
+  warmUpSets?: PerformedSet[];
 }
 
 export interface Workout {
@@ -88,6 +93,7 @@ export interface CurrentSet {
   kg: number | string;
   reps: number | string;
   isDone: boolean;
+  isWarmUp?: boolean;
 }
 
 export interface CurrentExercise {

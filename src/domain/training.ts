@@ -1,6 +1,14 @@
 /* Pläne, laufendes Training und Verlauf */
-import type { AppData, CurrentExercise, CurrentSet, PerformedSet, PlannedExercise, Workout } from '../types';
-import { formatNumber } from '../utils/format';
+import type {
+  AppData,
+  CurrentExercise,
+  CurrentSet,
+  PerformedExercise,
+  PerformedSet,
+  PlannedExercise,
+  Workout,
+} from '../types';
+import { formatNumber, parseNumber } from '../utils/format';
 import { isBodyweightExercise } from './exercises';
 
 /** Unterschiede unter diesem Wert in Prozent oder kg gelten als gleich. */
@@ -34,13 +42,19 @@ export const getStrengthUnit = (exerciseName: string) =>
   isBodyweightExercise(exerciseName) ? 'Wdh.' : 'kg Kraftwert';
 
 /** Was bei dieser Übung zuletzt geschafft wurde */
-export function getLastSets(workouts: Workout[], exerciseName: string): PerformedSet[] | undefined {
+function getLastPerformance(workouts: Workout[], exerciseName: string): PerformedExercise | undefined {
   for (const workout of [...workouts].reverse()) {
     const exercise = workout.exercises.find(entry => entry.name === exerciseName);
-    if (exercise) return exercise.sets;
+    if (exercise) return exercise;
   }
   return undefined;
 }
+
+export const getLastSets = (workouts: Workout[], exerciseName: string) =>
+  getLastPerformance(workouts, exerciseName)?.sets;
+
+export const getLastWarmUpSets = (workouts: Workout[], exerciseName: string) =>
+  getLastPerformance(workouts, exerciseName)?.warmUpSets;
 
 /** Verlauf einer Übung als Punkte für das Diagramm */
 export function getExerciseHistory(workouts: Workout[], exerciseName: string) {
@@ -72,20 +86,56 @@ export function getDurationMinutes(startedAt: number | undefined, now: number): 
   return minutes <= MAX_DURATION_MINUTES ? minutes : undefined;
 }
 
-/** Leere Sätze für ein neues Training, vorausgefüllt mit den letzten Werten */
-export function createCurrentSets(workouts: Workout[], exerciseName: string, count: number): CurrentSet[] {
-  const lastSets = getLastSets(workouts, exerciseName);
-  const emptySet = { kg: isBodyweightExercise(exerciseName) ? 0 : '', reps: '' };
-  return Array.from({ length: count }, (_, index) => {
+/** Offene Sätze, vorausgefüllt mit den letzten Werten */
+function createSets(
+  lastSets: PerformedSet[] | undefined,
+  emptySet: Omit<CurrentSet, 'isDone'>,
+  count: number,
+) {
+  return Array.from({ length: count }, (_, index): CurrentSet => {
     const { kg, reps } = lastSets?.[Math.min(index, lastSets.length - 1)] ?? emptySet;
     return { kg, reps, isDone: false };
   });
 }
 
+/** Alle Sätze einer Übung für ein neues Training, die Aufwärmsätze zuerst */
+export function createCurrentSets(
+  workouts: Workout[],
+  exerciseName: string,
+  count: number,
+  warmUpCount = 0,
+): CurrentSet[] {
+  const emptySet = { kg: isBodyweightExercise(exerciseName) ? 0 : '', reps: '' };
+  const warmUpSets = createSets(getLastWarmUpSets(workouts, exerciseName), emptySet, warmUpCount);
+  return [
+    ...warmUpSets.map(set => ({ ...set, isWarmUp: true })),
+    ...createSets(getLastSets(workouts, exerciseName), emptySet, count),
+  ];
+}
+
 export const createCurrentExercise = (
   workouts: Workout[],
-  { name, sets, reps }: PlannedExercise,
-): CurrentExercise => ({ name, targetReps: reps, sets: createCurrentSets(workouts, name, sets) });
+  { name, sets, reps, warmUpSets }: PlannedExercise,
+): CurrentExercise => ({
+  name,
+  targetReps: reps,
+  sets: createCurrentSets(workouts, name, sets, warmUpSets),
+});
+
+/**
+ * Abgehakte Sätze zum Speichern, Aufwärmsätze getrennt von Arbeitssätzen.
+ * Übungen ohne Arbeitssatz fallen weg, weil es dort nichts zu vergleichen gibt.
+ */
+export function getPerformedExercises(exercises: CurrentExercise[]): PerformedExercise[] {
+  return exercises.flatMap(({ name, sets }) => {
+    const doneSets = sets.filter(set => set.isDone && parseNumber(set.reps));
+    const toPerformedSet = ({ kg, reps }: CurrentSet) => ({ kg: parseNumber(kg), reps: parseNumber(reps) });
+    const workingSets = doneSets.filter(set => !set.isWarmUp).map(toPerformedSet);
+    const warmUpSets = doneSets.filter(set => set.isWarmUp).map(toPerformedSet);
+    if (!workingSets.length) return [];
+    return [{ name, sets: workingSets, ...(warmUpSets.length > 0 && { warmUpSets }) }];
+  });
+}
 
 /** War beim letzten Mal jeder Satz am oberen Ende des Ziels, ist mehr Gewicht dran. */
 export function shouldIncreaseWeight(targetReps: string, lastSets: PerformedSet[] | undefined): boolean {
@@ -98,9 +148,9 @@ export function shouldIncreaseWeight(targetReps: string, lastSets: PerformedSet[
 /** Vergleicht jede Übung mit dem letzten Mal davor. change ist die Veränderung in Prozent. */
 export function compareWithPrevious(workouts: Workout[], workout: Workout) {
   const earlierWorkouts = workouts.slice(0, workouts.indexOf(workout));
-  return workout.exercises.map(({ name, sets }) => {
+  return workout.exercises.map(({ name, sets, warmUpSets }) => {
     const previousSets = getLastSets(earlierWorkouts, name);
     const change = previousSets ? (getStrength(sets) / getStrength(previousSets) - 1) * 100 : null;
-    return { name, sets, previousSets, change };
+    return { name, sets, warmUpSets, previousSets, change };
   });
 }

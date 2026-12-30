@@ -119,9 +119,10 @@ const DaySection = ({ date, workouts, onClose }: DaySectionProps) => (
     {workouts.map(workout => (
       <div className="list" key={workout.id}>
         <WorkoutRow workout={workout} />
-        {workout.exercises.map(({ name, sets }, index) => (
+        {workout.exercises.map(({ name, sets, warmUpSets }, index) => (
           <ExerciseRow key={index} name={name}>
             <span className="muted number">{formatSets(sets)}</span>
+            {warmUpSets && <span className="muted number">Aufwärmen {formatSets(warmUpSets)}</span>}
           </ExerciseRow>
         ))}
       </div>

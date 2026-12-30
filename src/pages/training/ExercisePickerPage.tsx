@@ -39,7 +39,9 @@ function swapExercise(exerciseIndex: number, newName: string) {
     const exercise = data.currentWorkout?.exercises[exerciseIndex];
     if (!exercise) return;
     exercise.name = newName;
-    exercise.sets = createCurrentSets(workouts, newName, exercise.sets.length);
+    const warmUpCount = exercise.sets.filter(set => set.isWarmUp).length;
+    const count = exercise.sets.length - warmUpCount;
+    exercise.sets = createCurrentSets(workouts, newName, count, warmUpCount);
   });
   goTo({ page: 'workout' });
 }

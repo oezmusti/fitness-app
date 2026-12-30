@@ -37,7 +37,7 @@ export function WorkoutSummaryPage({ view: { workoutId } }: { view: ViewOf<'work
           : 'Erste Werte gespeichert'}
       </p>
       <div className="list">
-        {comparisons.map(({ name, sets, previousSets, change }, index) => (
+        {comparisons.map(({ name, sets, warmUpSets, previousSets, change }, index) => (
           <ExerciseRow
             key={index}
             name={name}
@@ -49,6 +49,7 @@ export function WorkoutSummaryPage({ view: { workoutId } }: { view: ViewOf<'work
             }
           >
             <span className="muted number">{formatSets(sets)}</span>
+            {warmUpSets && <span className="muted number">Aufwärmen {formatSets(warmUpSets)}</span>}
             {previousSets && <span className="muted number">Davor {formatSets(previousSets)}</span>}
           </ExerciseRow>
         ))}

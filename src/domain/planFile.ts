@@ -24,7 +24,7 @@ export function createPlanFileContent({ name, units }: TrainingPlan): string {
     name,
     units: units.map(unit => ({
       name: unit.name,
-      exercises: unit.exercises.map(({ name, sets, reps }) => ({ name, sets, reps })),
+      exercises: unit.exercises.map(({ name, sets, reps, warmUpSets }) => ({ name, sets, reps, warmUpSets })),
     })),
   };
   return JSON.stringify(content, null, 2);
@@ -65,15 +65,20 @@ function readText(value: unknown, maxLength: number): string {
   return text;
 }
 
-function readExercise(value: unknown): PlannedExercise {
-  const { name, sets, reps } = readObject(value);
-  if (!Number.isInteger(sets) || Number(sets) < 1 || Number(sets) > MAX_SETS) {
+function readSetCount(value: unknown): number {
+  if (!Number.isInteger(value) || Number(value) < 1 || Number(value) > MAX_SETS) {
     throw new PlanFileError(INVALID_FILE_MESSAGE);
   }
+  return Number(value);
+}
+
+function readExercise(value: unknown): PlannedExercise {
+  const { name, sets, reps, warmUpSets } = readObject(value);
   return {
     name: readText(name, MAX_NAME_LENGTH),
-    sets: Number(sets),
+    sets: readSetCount(sets),
     reps: readText(reps, MAX_REPS_LENGTH),
+    ...(warmUpSets !== undefined && { warmUpSets: readSetCount(warmUpSets) }),
   };
 }
 

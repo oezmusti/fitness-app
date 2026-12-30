@@ -13,6 +13,7 @@ import { findPlan } from '../../domain/training';
 import { updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
 import { goTo, resetTo, type ViewOf } from '../../stores/navigation';
 import type { AppData, PlannedExercise, TrainingPlan, TrainingUnit } from '../../types';
+import { classNames } from '../../utils/dom';
 import { getUniqueName, moveEntry } from '../../utils/format';
 import { activatePlan } from './activatePlan';
 import { exportPlan } from './sharePlan';
@@ -32,10 +33,11 @@ function deletePlan(planId: string) {
 interface ExerciseEditorProps {
   exercise: PlannedExercise;
   onChangeSets: (change: number) => void;
+  onToggleWarmUp: () => void;
   onRemove: () => void;
 }
 
-const ExerciseEditor = ({ exercise, onChangeSets, onRemove }: ExerciseEditorProps) => (
+const ExerciseEditor = ({ exercise, onChangeSets, onToggleWarmUp, onRemove }: ExerciseEditorProps) => (
   <div className="row">
     <ExerciseThumbnail name={exercise.name} />
     <div>
@@ -44,6 +46,16 @@ const ExerciseEditor = ({ exercise, onChangeSets, onRemove }: ExerciseEditorProp
         {exercise.sets} × {exercise.reps}
       </span>
       <MuscleSummary exerciseName={exercise.name} />
+      <button
+        type="button"
+        className={classNames('warm-up-toggle', Boolean(exercise.warmUpSets) && 'active')}
+        aria-pressed={Boolean(exercise.warmUpSets)}
+        aria-label={`Aufwärmsatz für ${exercise.name}`}
+        onClick={onToggleWarmUp}
+      >
+        <Icon name={exercise.warmUpSets ? 'check' : 'plus'} />
+        Aufwärmsatz
+      </button>
     </div>
     <IconButton icon="minus" label="Ein Satz weniger" onClick={() => onChangeSets(-1)} />
     <IconButton icon="plus" label="Ein Satz mehr" onClick={() => onChangeSets(1)} />
@@ -65,6 +77,11 @@ function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
     updateData(data => {
       const exercise = getUnits(data)[unitIndex]?.exercises[exerciseIndex];
       if (exercise) exercise.sets = Math.max(1, exercise.sets + change);
+    });
+  const toggleWarmUp = (exerciseIndex: number) =>
+    updateData(data => {
+      const exercise = getUnits(data)[unitIndex]?.exercises[exerciseIndex];
+      if (exercise) exercise.warmUpSets = exercise.warmUpSets ? undefined : 1;
     });
   const removeExercise = (exerciseIndex: number) =>
     updateDataWithUndo('Übung entfernt.', data => {
@@ -106,6 +123,7 @@ function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
                   key={index}
                   exercise={exercise}
                   onChangeSets={change => changeSets(index, change)}
+                  onToggleWarmUp={() => toggleWarmUp(index)}
                   onRemove={() => removeExercise(index)}
                 />
               ))}

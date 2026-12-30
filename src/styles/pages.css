@@ -166,6 +166,37 @@
   padding: 4px 0;
 }
 
+/* Aufwärmsatz, abgesetzt von den Arbeitssätzen */
+.warm-up {
+  color: var(--warm-up);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.row .warm-up {
+  display: block;
+}
+
+.warm-up-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 -4px;
+  padding: 6px 12px 6px 0;
+  color: var(--accent-text);
+  font-size: 13px;
+}
+
+.warm-up-toggle.active {
+  color: var(--warm-up);
+  font-weight: 600;
+}
+
+.warm-up-toggle svg.icon {
+  width: 14px;
+  height: 14px;
+}
+
 .set-actions {
   display: flex;
   justify-content: space-between;

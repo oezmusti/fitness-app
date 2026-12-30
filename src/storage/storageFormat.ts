@@ -29,7 +29,7 @@ const tuple = (...names: string[]): TupleShape => ({ type: 'tuple', names });
 const NUTRITION = { name: 'n', grams: 'g', protein: 'p', carbs: 'kh', fat: 'f' };
 
 const PLAN = object({
-  units: ['units', list(object({ exercises: ['ex', list(tuple('name', 'sets', 'reps'))] }))],
+  units: ['units', list(object({ exercises: ['ex', list(tuple('name', 'sets', 'reps', 'warmUpSets'))] }))],
 });
 
 const WORKOUT = object({
@@ -88,6 +88,12 @@ function translateObject(value: PlainObject, { fields }: ObjectShape, direction:
   );
 }
 
+/** Fehlende Angaben am Ende fallen weg, so bleiben alte Einträge unverändert. */
+function toTuple(value: PlainObject, names: string[]): unknown[] {
+  const usedLength = names.findLastIndex(name => value[name] !== undefined) + 1;
+  return names.slice(0, usedLength).map(name => value[name]);
+}
+
 function translate(value: unknown, shape: Shape | undefined, direction: Direction): unknown {
   if (value === null || typeof value !== 'object' || !shape) return value;
   switch (shape.type) {
@@ -95,8 +101,8 @@ function translate(value: unknown, shape: Shape | undefined, direction: Directio
       return (value as unknown[]).map(entry => translate(entry, shape.entry, direction));
     case 'tuple':
       return direction === 'toStorage'
-        ? shape.names.map(name => (value as PlainObject)[name])
-        : Object.fromEntries(shape.names.map((name, index) => [name, (value as unknown[])[index]]));
+        ? toTuple(value as PlainObject, shape.names)
+        : Object.fromEntries((value as unknown[]).map((entry, index) => [shape.names[index], entry]));
     case 'object':
       return translateObject(value as PlainObject, shape, direction);
   }
