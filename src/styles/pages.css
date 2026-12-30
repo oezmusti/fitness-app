@@ -358,3 +358,37 @@ div.set.muted {
 .main-muscles {
   color: #c4d3ee;
 }
+
+.workout-duration {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+/* Reihenfolge ändern */
+.reorder-list .row {
+  position: relative;
+}
+
+.reorder-list.is-dragging .row:not(.dragged) {
+  transition: transform 0.18s;
+}
+
+.reorder-list .dragged {
+  z-index: 1;
+  margin: 0 -10px;
+  padding-inline: 10px;
+  width: calc(100% + 20px);
+  border-color: #0000;
+  border-radius: 14px;
+  background: #1a2f63;
+  box-shadow: 0 8px 24px #0008;
+}
+
+.drag-handle {
+  color: var(--text-muted);
+  cursor: grab;
+  /* Sonst scrollt die Seite, statt die Übung zu ziehen */
+  touch-action: none;
+}

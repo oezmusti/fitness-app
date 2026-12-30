@@ -1,7 +1,13 @@
 import { expect, test } from 'vitest';
 import type { Workout } from '../types';
 import { createEmptyData } from './initialData';
-import { formatSets, getLastSets, getNextUnitIndex, shouldIncreaseWeight } from './training';
+import {
+  formatSets,
+  getDurationMinutes,
+  getLastSets,
+  getNextUnitIndex,
+  shouldIncreaseWeight,
+} from './training';
 
 const createWorkout = (unit: string, kg: number): Workout => ({
   id: `${unit}-${kg}`,
@@ -33,4 +39,11 @@ test('fasst Sätze mit gleichem Gewicht zusammen', () => {
 test('empfiehlt mehr Gewicht, wenn alle Sätze das obere Ziel erreichen', () => {
   expect(shouldIncreaseWeight('6–10', [{ kg: 50, reps: 10 }])).toBe(true);
   expect(shouldIncreaseWeight('6–10', [{ kg: 50, reps: 9 }])).toBe(false);
+});
+
+test('berechnet die Trainingsdauer und verwirft vergessene Trainings', () => {
+  const minute = 60_000;
+  expect(getDurationMinutes(minute, 63 * minute)).toBe(62);
+  expect(getDurationMinutes(minute, 20 * 60 * minute)).toBeUndefined();
+  expect(getDurationMinutes(undefined, minute)).toBeUndefined();
 });

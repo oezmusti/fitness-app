@@ -63,6 +63,15 @@ export function formatSets(sets: PerformedSet[]): string {
   return firstSet.kg ? formatWeight(firstSet.kg) + reps : `${reps} Wdh.`;
 }
 
+/** Wer das Beenden vergisst, soll keine Dauer von einem ganzen Tag gespeichert bekommen. */
+const MAX_DURATION_MINUTES = 6 * 60;
+
+export function getDurationMinutes(startedAt: number | undefined, now: number): number | undefined {
+  if (!startedAt) return undefined;
+  const minutes = Math.max(1, Math.round((now - startedAt) / 60_000));
+  return minutes <= MAX_DURATION_MINUTES ? minutes : undefined;
+}
+
 /** Leere Sätze für ein neues Training, vorausgefüllt mit den letzten Werten */
 export function createCurrentSets(workouts: Workout[], exerciseName: string, count: number): CurrentSet[] {
   const lastSets = getLastSets(workouts, exerciseName);

@@ -27,7 +27,10 @@ export function WorkoutSummaryPage({ view: { workoutId } }: { view: ViewOf<'work
   return (
     <main>
       <PageHeader title={workout.unit} backTo={{ page: 'training' }} />
-      <p className="muted">{formatDate(workout.date, LONG_DATE)}</p>
+      <p className="muted">
+        {formatDate(workout.date, LONG_DATE)}
+        {workout.durationMinutes && ` · ${workout.durationMinutes} Min.`}
+      </p>
       <p className="headline">
         {hasComparison
           ? `${improvedCount} von ${comparisons.length} Übungen gesteigert`

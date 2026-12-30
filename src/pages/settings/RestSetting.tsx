@@ -1,6 +1,7 @@
 import { SelectField } from '../../components/Form';
-import { formatDuration, getRestSeconds, REST_OFF, REST_OPTIONS } from '../../domain/rest';
+import { getRestSeconds, REST_OFF, REST_OPTIONS } from '../../domain/rest';
 import { updateData, useAppData } from '../../stores/appData';
+import { formatDuration } from '../../utils/format';
 
 const OPTIONS = [
   { value: String(REST_OFF), label: 'Aus' },

@@ -3,15 +3,17 @@ import { IconButton, LinkRow, TextButton } from '../../components/buttons';
 import { ExerciseThumbnail } from '../../components/ExerciseImage';
 import { Icon } from '../../components/Icon';
 import { PageHeader } from '../../components/layout';
+import { ReorderList } from '../../components/ReorderList';
 import { createRest, getRestSeconds } from '../../domain/rest';
-import { getLastSets, shouldIncreaseWeight } from '../../domain/training';
+import { getDurationMinutes, getLastSets, shouldIncreaseWeight } from '../../domain/training';
 import { getData, updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
 import { goTo } from '../../stores/navigation';
 import { showToast } from '../../stores/toast';
 import type { CurrentExercise, CurrentSet, PerformedSet, Workout } from '../../types';
 import { today } from '../../utils/dates';
 import { classNames } from '../../utils/dom';
-import { createId, formatNumber, parseNumber } from '../../utils/format';
+import { createId, formatNumber, moveEntry, parseNumber, pluralize } from '../../utils/format';
+import { WorkoutDuration } from './WorkoutDuration';
 
 /** Speichert das Training. Es zählen nur abgehakte Sätze mit Wiederholungen. */
 function finishWorkout() {
@@ -27,7 +29,14 @@ function finishWorkout() {
     .filter(({ sets }) => sets.length > 0);
   if (!exercises.length) return showToast('Hak zuerst mindestens einen Satz ab.');
 
-  const workout: Workout = { id: createId(), date: today(), unit: currentWorkout.unit, exercises };
+  const durationMinutes = getDurationMinutes(currentWorkout.startedAt, Date.now());
+  const workout: Workout = {
+    id: createId(),
+    date: today(),
+    unit: currentWorkout.unit,
+    exercises,
+    ...(durationMinutes && { durationMinutes }),
+  };
   goTo({ page: 'workoutSummary', workoutId: workout.id });
   updateData(data => {
     data.workouts.push(workout);
@@ -229,18 +238,46 @@ function DiscardSection() {
   );
 }
 
+/** Die geänderte Reihenfolge gilt nur für dieses Training, der Plan bleibt gleich. */
+const moveExercise = (fromIndex: number, toIndex: number) =>
+  updateData(data => {
+    if (data.currentWorkout) moveEntry(data.currentWorkout.exercises, fromIndex, toIndex);
+  });
+
 /** Laufendes Training */
 export function WorkoutPage() {
   const { currentWorkout } = useAppData();
+  const [isReordering, setIsReordering] = useState(false);
   if (!currentWorkout) return null;
+  const { unit, startedAt, exercises } = currentWorkout;
   return (
     <main>
-      <PageHeader title={currentWorkout.unit} backTo={{ page: 'today' }}>
+      <PageHeader
+        title={
+          <>
+            {unit}
+            {startedAt && <WorkoutDuration startedAt={startedAt} />}
+          </>
+        }
+        backTo={{ page: 'today' }}
+      >
         <TextButton onClick={finishWorkout}>Beenden</TextButton>
       </PageHeader>
-      {currentWorkout.exercises.map((exercise, index) => (
-        <ExerciseSection key={index} exercise={exercise} exerciseIndex={index} />
-      ))}
+      {exercises.length > 1 && (
+        <div className="split-row">
+          <span className="muted">{pluralize(exercises.length, 'Übung', 'Übungen')}</span>
+          <TextButton onClick={() => setIsReordering(!isReordering)}>
+            {isReordering ? 'Fertig' : 'Reihenfolge ändern'}
+          </TextButton>
+        </div>
+      )}
+      {isReordering ? (
+        <ReorderList exerciseNames={exercises.map(exercise => exercise.name)} onMove={moveExercise} />
+      ) : (
+        exercises.map((exercise, index) => (
+          <ExerciseSection key={index} exercise={exercise} exerciseIndex={index} />
+        ))
+      )}
       <div className="list spaced">
         <LinkRow
           title="Übung hinzufügen"

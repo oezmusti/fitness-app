@@ -17,7 +17,3 @@ export const createRest = (seconds: number, now: number): Rest | undefined =>
 
 export const getRemainingSeconds = ({ endsAt }: Rest, now: number) =>
   Math.max(0, Math.ceil((endsAt - now) / 1000));
-
-/** 90 wird zu "1:30" */
-export const formatDuration = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

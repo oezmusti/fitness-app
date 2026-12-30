@@ -16,6 +16,7 @@ const ICON_PATHS = {
   swap: 'M4 8h14l-4-4M20 16H6l4 4',
   scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6',
   phone: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',
+  grip: 'M5 9h14M5 15h14',
   share: 'M12 15V4M8 8l4-4 4 4M8 11H5v9h14v-9h-3',
 } as const;
 

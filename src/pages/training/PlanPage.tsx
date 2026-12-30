@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { IconButton, LinkRow, TextButton } from '../../components/buttons';
 import { ExerciseThumbnail } from '../../components/ExerciseImage';
 import { MuscleSummary } from '../../components/exerciseRows';
@@ -5,13 +6,14 @@ import { Form, TextField } from '../../components/Form';
 import { Icon } from '../../components/Icon';
 import { PageHeader, SectionTitle } from '../../components/layout';
 import { MuscleFigure } from '../../components/MuscleFigure';
+import { ReorderList } from '../../components/ReorderList';
 import { unitTemplates } from '../../data/exercises';
 import { createUnit } from '../../domain/exercises';
 import { findPlan } from '../../domain/training';
 import { updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
 import { goTo, resetTo, type ViewOf } from '../../stores/navigation';
 import type { AppData, PlannedExercise, TrainingPlan, TrainingUnit } from '../../types';
-import { getUniqueName } from '../../utils/format';
+import { getUniqueName, moveEntry } from '../../utils/format';
 import { activatePlan } from './activatePlan';
 import { exportPlan } from './sharePlan';
 
@@ -56,6 +58,7 @@ interface UnitEditorProps {
 }
 
 function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
+  const [isReordering, setIsReordering] = useState(false);
   const getUnits = (data: AppData) => findPlan(data, planId)?.units ?? [];
 
   const changeSets = (exerciseIndex: number, change: number) =>
@@ -66,6 +69,10 @@ function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
   const removeExercise = (exerciseIndex: number) =>
     updateDataWithUndo('Übung entfernt.', data => {
       getUnits(data)[unitIndex]?.exercises.splice(exerciseIndex, 1);
+    });
+  const moveExercise = (fromIndex: number, toIndex: number) =>
+    updateData(data => {
+      moveEntry(getUnits(data)[unitIndex]?.exercises ?? [], fromIndex, toIndex);
     });
   const removeUnit = () =>
     updateDataWithUndo('Einheit entfernt.', data => {
@@ -87,16 +94,28 @@ function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
       ) : (
         <>
           <MuscleFigure exerciseNames={unit.exercises.map(exercise => exercise.name)} />
-          <div className="list">
-            {unit.exercises.map((exercise, index) => (
-              <ExerciseEditor
-                key={index}
-                exercise={exercise}
-                onChangeSets={change => changeSets(index, change)}
-                onRemove={() => removeExercise(index)}
-              />
-            ))}
-          </div>
+          {isReordering ? (
+            <ReorderList
+              exerciseNames={unit.exercises.map(exercise => exercise.name)}
+              onMove={moveExercise}
+            />
+          ) : (
+            <div className="list">
+              {unit.exercises.map((exercise, index) => (
+                <ExerciseEditor
+                  key={index}
+                  exercise={exercise}
+                  onChangeSets={change => changeSets(index, change)}
+                  onRemove={() => removeExercise(index)}
+                />
+              ))}
+            </div>
+          )}
+          {unit.exercises.length > 1 && (
+            <TextButton onClick={() => setIsReordering(!isReordering)}>
+              {isReordering ? 'Fertig' : 'Reihenfolge ändern'}
+            </TextButton>
+          )}
         </>
       )}
     </>

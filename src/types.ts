@@ -80,6 +80,7 @@ export interface Workout {
   date: IsoDate;
   unit: string;
   exercises: PerformedExercise[];
+  durationMinutes?: number;
 }
 
 /** Satz im laufenden Training. Eingaben bleiben Text, bis das Training beendet ist. */
@@ -104,6 +105,8 @@ export interface Rest {
 export interface CurrentWorkout {
   unit: string;
   exercises: CurrentExercise[];
+  /** Uhrzeit in Millisekunden */
+  startedAt?: number;
   rest?: Rest;
 }
 

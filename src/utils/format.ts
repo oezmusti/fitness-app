@@ -21,3 +21,17 @@ export function getUniqueName(existingNames: string[], name: string): string {
   while (existingNames.includes(`${name} ${number}`)) number++;
   return `${name} ${number}`;
 }
+
+/** 90 wird zu "1:30", 3661 zu "1:01:01" */
+export function formatDuration(totalSeconds: number): string {
+  const padToTwoDigits = (value: number) => String(value).padStart(2, '0');
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor(totalSeconds / 60) % 60;
+  const seconds = padToTwoDigits(totalSeconds % 60);
+  return hours ? `${hours}:${padToTwoDigits(minutes)}:${seconds}` : `${minutes}:${seconds}`;
+}
+
+/** Verschiebt einen Eintrag innerhalb der Liste. Verändert die Liste direkt. */
+export function moveEntry<Entry>(list: Entry[], fromIndex: number, toIndex: number): void {
+  list.splice(toIndex, 0, ...list.splice(fromIndex, 1));
+}

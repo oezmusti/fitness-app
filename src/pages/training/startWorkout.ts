@@ -13,6 +13,7 @@ export function startWorkout(unit: TrainingUnit) {
     updateData(data => {
       data.currentWorkout = {
         unit: unit.name,
+        startedAt: Date.now(),
         exercises: unit.exercises.map(exercise => createCurrentExercise(workouts, exercise)),
       };
     });

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ProgressBar } from '../../components/numbers';
-import { formatDuration, getRemainingSeconds } from '../../domain/rest';
+import { getRemainingSeconds } from '../../domain/rest';
 import { useKeepAwake } from '../../hooks/useKeepAwake';
 import { updateData, useAppData } from '../../stores/appData';
 import { showToast } from '../../stores/toast';
 import type { Rest } from '../../types';
-import { toPercent } from '../../utils/format';
+import { formatDuration, toPercent } from '../../utils/format';
 
 const UPDATE_INTERVAL = 250;
 /** Wer erst viel später zurückkommt, braucht keinen Hinweis mehr. */
