@@ -1,0 +1,123 @@
+/* Leisten aus Glas */
+nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  width: min(380px, calc(100% - 48px));
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  border-radius: 28px;
+  background: #0c1b40a6;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow:
+    var(--glass-edge),
+    0 10px 30px #0008;
+  transition:
+    opacity 0.15s 0.15s,
+    visibility 0s 0.15s;
+}
+
+.keyboard-open nav {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+nav button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 0 5px;
+  font-size: 11px;
+  color: #b9c7e2;
+  border-radius: 24px;
+}
+
+nav .active {
+  color: #fff;
+  background: #ffffff20;
+  font-weight: 600;
+}
+
+.toast {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, calc(100% - 48px));
+  min-height: 44px;
+  background: #142a5ee0;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow:
+    var(--glass-edge),
+    0 10px 30px #0008;
+  padding: 4px 16px;
+  border-radius: 22px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  z-index: 4;
+}
+
+.toast button {
+  font-weight: 600;
+  min-height: 40px;
+  color: var(--accent-text);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  nav,
+  .toast {
+    background: #0c1b40;
+  }
+  .header::before {
+    background: #0a235f;
+    -webkit-mask: none;
+    mask: none;
+    bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-animation {
+    width: 100%;
+    display: flex;
+  }
+  .exercise-animation img,
+  .exercise-animation img + img,
+  .exercise-animation.shows-end img {
+    position: static;
+    visibility: visible;
+    width: 50%;
+    height: auto;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+b,
+.bar-row span {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.number,
+.number b,
+b.number {
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+}

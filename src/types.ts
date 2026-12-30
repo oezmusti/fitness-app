@@ -1,0 +1,199 @@
+/*
+  Datentypen der App.
+  Tage sind Text wie '2026-12-30' (IsoDate), Monate wie '2026-12' (IsoMonth).
+*/
+
+export type IsoDate = string;
+export type IsoMonth = string;
+
+/* Training */
+
+export type Muscle =
+  | 'Brust'
+  | 'Rücken'
+  | 'Nacken'
+  | 'Unterer Rücken'
+  | 'Vordere Schulter'
+  | 'Seitliche Schulter'
+  | 'Hintere Schulter'
+  | 'Bizeps'
+  | 'Trizeps'
+  | 'Unterarme'
+  | 'Bauch'
+  | 'Seitlicher Bauch'
+  | 'Po'
+  | 'Beine vorn'
+  | 'Beine hinten'
+  | 'Innenschenkel'
+  | 'Waden';
+
+export type Equipment = 'machine' | 'cable' | 'free';
+
+export interface Exercise {
+  name: string;
+  slot: string;
+  location: 'gym' | 'home' | 'both';
+  equipment: Equipment;
+  muscles: Partial<Record<Muscle, number>>;
+  instructions: string;
+  hint: string;
+  image: string;
+  showsSimilarExercise?: boolean;
+}
+
+export interface UnitTemplate {
+  slot: string;
+  sets: number;
+  reps: string;
+}
+
+export interface PlannedExercise {
+  name: string;
+  sets: number;
+  /** Zielbereich, zum Beispiel '8–12' */
+  reps: string;
+}
+
+export interface TrainingUnit {
+  name: string;
+  exercises: PlannedExercise[];
+}
+
+export interface TrainingPlan {
+  id: string;
+  name: string;
+  units: TrainingUnit[];
+}
+
+export interface PerformedSet {
+  kg: number;
+  reps: number;
+}
+
+export interface PerformedExercise {
+  name: string;
+  sets: PerformedSet[];
+}
+
+export interface Workout {
+  id: string;
+  date: IsoDate;
+  unit: string;
+  exercises: PerformedExercise[];
+}
+
+/** Satz im laufenden Training. Eingaben bleiben Text, bis das Training beendet ist. */
+export interface CurrentSet {
+  kg: number | string;
+  reps: number | string;
+  isDone: boolean;
+}
+
+export interface CurrentExercise {
+  name: string;
+  targetReps: string;
+  sets: CurrentSet[];
+}
+
+export interface CurrentWorkout {
+  unit: string;
+  exercises: CurrentExercise[];
+}
+
+/* Ernährung */
+
+export type Meal = 'Frühstück' | 'Mittag' | 'Abend' | 'Snack';
+
+export interface Nutrition {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+/** Nährwerte gelten für die Menge in grams. */
+export interface Food extends Nutrition {
+  name: string;
+  grams: number;
+}
+
+export interface Recipe extends Food {
+  id: string;
+  minutes: number;
+  price?: number;
+  equipment: string;
+  ingredients: { name: string; grams: number }[];
+  seasoning?: string;
+  steps: string[];
+  tip?: string;
+}
+
+/** Selbst angelegtes Produkt oder Gericht */
+export interface OwnFood extends Food {
+  defaultGrams?: number;
+  barcode?: string;
+  isDish?: 1;
+}
+
+/** Angaben aus der Produktdatenbank pro 100 g. Einzelne Nährwerte können fehlen. */
+export interface ScannedFood extends Partial<Nutrition> {
+  name: string;
+  defaultGrams: number;
+}
+
+export interface FoodLogEntry extends Food {
+  id: string;
+  date: IsoDate;
+  meal: Meal;
+}
+
+export interface FoodPortion {
+  food: Food;
+  grams: number;
+}
+
+/* Körper */
+
+export type Sex = 'm' | 'w' | 'x';
+export type ActivityLevel = 'a' | 'b' | 'c' | 'd';
+export type Target = 'ab' | 'halt' | 'auf';
+
+export interface Profile {
+  heightCm: number;
+  startKg: number;
+  startDate: IsoDate;
+  sex?: Sex | '';
+  birthYear?: number;
+  activity?: ActivityLevel | '';
+  target?: Target | '';
+}
+
+export interface WeightEntry {
+  date: IsoDate;
+  kg: number;
+}
+
+export interface DailyGoal {
+  kcal: number;
+  protein: number;
+  isAutomatic?: boolean;
+}
+
+/* Alles, was auf dem Gerät gespeichert wird */
+
+export interface AppData {
+  formatVersion: 1;
+  plans: TrainingPlan[];
+  activePlanId: string;
+  workouts: Workout[];
+  currentWorkout: CurrentWorkout | null;
+  foodLog: FoodLogEntry[];
+  ownFoods: OwnFood[];
+  weights: WeightEntry[];
+  profile?: Profile;
+  dailyGoal: DailyGoal;
+  isGoalSet?: boolean;
+  suggestion: { date: IsoDate; recipeIds: Partial<Record<Meal, string>> } | null;
+  lastBackup?: IsoDate;
+  isSample?: boolean;
+}

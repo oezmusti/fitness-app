@@ -1,0 +1,194 @@
+/* Formulare: Beschriftung links, Wert rechts */
+input,
+select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  font-size: 16px;
+  border: 0;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 0 12px;
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+option {
+  color: #000;
+}
+
+::placeholder {
+  color: #8496b8;
+  opacity: 1;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+
+label input {
+  flex: 1;
+  width: auto;
+  background: none;
+  text-align: right;
+  padding: 0;
+  height: 44px;
+  border-radius: 0;
+}
+
+.muted + .form {
+  margin-top: 10px;
+}
+
+.form > .button {
+  display: block;
+  margin: 14px auto;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: right;
+}
+
+.weight-form {
+  display: flex;
+  gap: 16px;
+}
+
+.weight-form label {
+  flex: 1;
+  border: 0;
+}
+
+.search-row {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  gap: 4px;
+}
+
+.search-row .icon-button {
+  margin-right: -12px;
+  width: 44px;
+  height: 40px;
+}
+
+select {
+  margin-bottom: 8px;
+}
+
+/* Zahlen */
+.stats,
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.stats b,
+.stat-grid b {
+  display: block;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.stat-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 8px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) 1fr 60px;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  min-height: 32px;
+}
+
+.bar-row i {
+  display: block;
+  height: 6px;
+  background: var(--chart);
+  border-radius: 0 3px 3px 0;
+  min-width: 2px;
+}
+
+.bar-row span:last-child {
+  text-align: right;
+}
+
+.chart {
+  position: relative;
+  touch-action: pan-y;
+  height: 170px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart line {
+  stroke: var(--line);
+}
+
+.chart polyline {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.chart circle {
+  fill: var(--chart);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.chart text {
+  font-size: 12px;
+  fill: var(--text-muted);
+}
+
+.chart-readout b {
+  color: var(--text);
+}
+
+.chart-readout {
+  font-size: 13px;
+  color: var(--text-muted);
+  min-height: 36px;
+}
+
+.camera {
+  position: relative;
+  aspect-ratio: 3/2;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0006;
+}
+
+.camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camera span {
+  position: absolute;
+  inset: 24% 10%;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  opacity: 0.85;
+}

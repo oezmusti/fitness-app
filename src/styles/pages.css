@@ -1,0 +1,348 @@
+/* Heute */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.week button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-height: 52px;
+  align-content: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.week i,
+.calendar i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.week .today i,
+.calendar .today i {
+  box-shadow: inset 0 0 0 1.5px var(--chart);
+}
+
+.week .active i,
+.calendar .active i {
+  background: var(--accent);
+  font-weight: 600;
+}
+
+.nutrition-overview {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 20px;
+  align-items: center;
+  margin: 14px 0 4px;
+}
+
+.calorie-ring {
+  position: relative;
+}
+
+.calorie-ring svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.calorie-ring circle {
+  fill: none;
+  stroke: #ffffff1c;
+  stroke-width: 7;
+}
+
+.calorie-ring .filled {
+  stroke: var(--chart);
+  stroke-linecap: round;
+}
+
+.calorie-ring div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.calorie-ring b {
+  font-size: 23px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.calorie-ring span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.macros {
+  display: grid;
+  gap: 9px;
+}
+
+.macros > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: #ffffff1c;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.progress-bar i {
+  display: block;
+  height: 100%;
+  background: var(--chart);
+  border-radius: 2px;
+}
+
+/* Kalender */
+.date-switcher {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  text-align: center;
+  margin: 0 -12px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  row-gap: 2px;
+}
+
+.calendar > .muted {
+  padding: 4px 0;
+}
+
+.calendar button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 52px;
+  padding-top: 3px;
+  border-radius: 12px;
+}
+
+.calendar button span {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--accent-text);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.calendar .selected {
+  background: var(--fill);
+}
+
+/* Training */
+.workout-exercise {
+  margin-top: 10px;
+}
+
+.workout-exercise .row {
+  border: 0;
+  padding: 4px 0;
+}
+
+.workout-exercise > .text-button {
+  font-size: 14px;
+}
+
+.set {
+  display: grid;
+  grid-template-columns: 32px 1.1fr 1fr 1fr 44px;
+  gap: 8px;
+  align-items: center;
+  min-height: 42px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.set > :first-child {
+  text-align: left;
+}
+
+.set > :last-child {
+  justify-self: end;
+}
+
+div.set.muted {
+  min-height: 24px;
+  border: 0;
+}
+
+.set input {
+  text-align: center;
+  height: 34px;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 4px;
+  border-radius: 9px;
+}
+
+.set.done input {
+  background: #1c6bff2e;
+}
+
+.check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1.5px #ffffff40;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.check svg.icon {
+  width: 14px;
+  opacity: 0;
+}
+
+.check.active {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.check.active svg.icon {
+  opacity: 1;
+}
+
+[aria-pressed='true'] > .check ~ div {
+  opacity: 0.55;
+}
+
+.set .check {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  color: #fff;
+  margin-right: 2px;
+}
+
+.set .check svg.icon {
+  opacity: 0.45;
+}
+
+.set .check.active svg.icon {
+  opacity: 1;
+}
+
+.set .check::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.exercise-animation {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: auto;
+}
+
+.exercise-animation img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.exercise-animation img + img,
+.exercise-animation.shows-end img {
+  visibility: hidden;
+}
+
+.exercise-animation.shows-end img + img {
+  visibility: visible;
+}
+
+.muscle-figure {
+  display: grid;
+  grid-template-columns: 76px 76px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.muscle-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.muscle-figure path {
+  fill: #33415f;
+}
+
+.muscle-figure .direct {
+  fill: #4d94ff;
+  background: #4d94ff;
+}
+
+.muscle-figure .supporting {
+  fill: #2b5cab;
+  background: #2b5cab;
+}
+
+.muscle-figure p {
+  font-size: 13px;
+}
+
+.muscle-figure p + p b {
+  font-size: 13px;
+}
+
+.muscle-figure .muted + p {
+  margin-top: 6px;
+}
+
+.muscle-figure i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.muscle-figure > div {
+  padding-left: 6px;
+}
+
+.sticky-figure {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 52px);
+  z-index: 1;
+  margin: 0 -16px 10px;
+  padding: 0 16px;
+  background: #081736;
+  border-bottom: 1px solid var(--line);
+}
+
+.main-muscles {
+  color: #c4d3ee;
+}

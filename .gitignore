@@ -1,1 +1,7 @@
-fitness-backup-*.json
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+
+# Backups enthalten persönliche Daten und dürfen nie ins öffentliche Repo
+*backup*.json

@@ -1,0 +1,109 @@
+/* Blau-schwarz, flache Listen mit feinen Linien, Glas nur für Leisten. Feste Maße: 16 Rand, 44 Tippfläche. */
+:root {
+  color-scheme: dark;
+  --background: #04070f;
+  --text: #f3f7ff;
+  --text-muted: #9fb0cf;
+  --accent: #1c6bff;
+  --accent-text: #86b8ff;
+  --chart: #5b9dff;
+  --line: #ffffff1a;
+  --fill: #ffffff12;
+  --danger: #ffab9b;
+  --success: #7fe0b0;
+  --glass-edge: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #ffffff12;
+  --glass-filter: blur(26px) saturate(190%);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background: var(--background);
+  -webkit-text-size-adjust: 100%;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: none;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font:
+    15px/1.35 -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  overflow-x: clip;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120vmax 46vmax at 50% -16%, #0f3fae 0, #0a235f 40%, #0000 74%), var(--background);
+}
+
+#app {
+  overflow-x: clip;
+  max-width: 520px;
+  margin: auto;
+  min-height: 100vh;
+}
+
+main {
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 96px);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+b,
+strong {
+  font-weight: 600;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+button:active {
+  opacity: 0.6;
+}
+
+button:disabled {
+  opacity: 0.3;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}

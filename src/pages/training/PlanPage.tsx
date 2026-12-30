@@ -1,0 +1,186 @@
+import { IconButton, TextButton } from '../../components/buttons';
+import { ExerciseThumbnail } from '../../components/ExerciseImage';
+import { MuscleSummary } from '../../components/exerciseRows';
+import { Form, TextField } from '../../components/Form';
+import { Icon } from '../../components/Icon';
+import { PageHeader, SectionTitle } from '../../components/layout';
+import { MuscleFigure } from '../../components/MuscleFigure';
+import { unitTemplates } from '../../data/exercises';
+import { createUnit } from '../../domain/exercises';
+import { findPlan } from '../../domain/training';
+import { updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
+import { goTo, resetTo, type ViewOf } from '../../stores/navigation';
+import type { AppData, PlannedExercise, TrainingPlan, TrainingUnit } from '../../types';
+import { activatePlan } from './activatePlan';
+
+/** Hängt eine Nummer an, wenn es den Namen im Plan schon gibt. */
+function getUniqueUnitName(units: TrainingUnit[], name: string) {
+  const isTaken = (candidate: string) => units.some(unit => unit.name === candidate);
+  if (!isTaken(name)) return name;
+  let number = 2;
+  while (isTaken(`${name} ${number}`)) number++;
+  return `${name} ${number}`;
+}
+
+const openExercisePicker = (planId: string, unitIndex: number) =>
+  goTo({ page: 'exercisePicker', purpose: { type: 'plan', planId, unitIndex }, selectedNames: [] });
+
+function deletePlan(planId: string) {
+  resetTo({ page: 'training' });
+  updateDataWithUndo('Plan gelöscht.', data => {
+    data.plans = data.plans.filter(plan => plan.id !== planId);
+    const [firstPlan] = data.plans;
+    if (data.activePlanId === planId && firstPlan) data.activePlanId = firstPlan.id;
+  });
+}
+
+interface ExerciseEditorProps {
+  exercise: PlannedExercise;
+  onChangeSets: (change: number) => void;
+  onRemove: () => void;
+}
+
+const ExerciseEditor = ({ exercise, onChangeSets, onRemove }: ExerciseEditorProps) => (
+  <div className="row">
+    <ExerciseThumbnail name={exercise.name} />
+    <div>
+      <b>{exercise.name}</b>
+      <span className="muted number">
+        {exercise.sets} × {exercise.reps}
+      </span>
+      <MuscleSummary exerciseName={exercise.name} />
+    </div>
+    <IconButton icon="minus" label="Ein Satz weniger" onClick={() => onChangeSets(-1)} />
+    <IconButton icon="plus" label="Ein Satz mehr" onClick={() => onChangeSets(1)} />
+    <IconButton icon="close" label={`${exercise.name} entfernen`} isQuiet onClick={onRemove} />
+  </div>
+);
+
+interface UnitEditorProps {
+  planId: string;
+  unit: TrainingUnit;
+  unitIndex: number;
+}
+
+function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
+  const getUnits = (data: AppData) => findPlan(data, planId)?.units ?? [];
+
+  const changeSets = (exerciseIndex: number, change: number) =>
+    updateData(data => {
+      const exercise = getUnits(data)[unitIndex]?.exercises[exerciseIndex];
+      if (exercise) exercise.sets = Math.max(1, exercise.sets + change);
+    });
+  const removeExercise = (exerciseIndex: number) =>
+    updateDataWithUndo('Übung entfernt.', data => {
+      getUnits(data)[unitIndex]?.exercises.splice(exerciseIndex, 1);
+    });
+  const removeUnit = () =>
+    updateDataWithUndo('Einheit entfernt.', data => {
+      getUnits(data).splice(unitIndex, 1);
+    });
+
+  return (
+    <>
+      <SectionTitle title={unit.name}>
+        <IconButton
+          icon="plus"
+          label={`Übung zu ${unit.name} hinzufügen`}
+          onClick={() => openExercisePicker(planId, unitIndex)}
+        />
+        <IconButton icon="close" label={`${unit.name} entfernen`} isQuiet onClick={removeUnit} />
+      </SectionTitle>
+      {unit.exercises.length === 0 ? (
+        <p className="muted">Noch keine Übung. Tipp auf das Plus.</p>
+      ) : (
+        <>
+          <MuscleFigure exerciseNames={unit.exercises.map(exercise => exercise.name)} />
+          <div className="list">
+            {unit.exercises.map((exercise, index) => (
+              <ExerciseEditor
+                key={index}
+                exercise={exercise}
+                onChangeSets={change => changeSets(index, change)}
+                onRemove={() => removeExercise(index)}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Fertige Vorlagen und ein Feld für eigene Einheiten */
+function AddUnitSection({ plan }: { plan: TrainingPlan }) {
+  const addUnit = (unit: TrainingUnit) =>
+    updateData(data => {
+      findPlan(data, plan.id)?.units.push(unit);
+    });
+  const addFromTemplate = (templateName: string) =>
+    addUnit({ ...createUnit(templateName), name: getUniqueUnitName(plan.units, templateName) });
+  const addOwnUnit = (name: string) => {
+    if (!name) return;
+    addUnit({ name, exercises: [] });
+    openExercisePicker(plan.id, plan.units.length);
+  };
+
+  return (
+    <>
+      <SectionTitle title="Einheit hinzufügen" />
+      <div className="list">
+        {Object.keys(unitTemplates).map(name => (
+          <button type="button" className="row" key={name} onClick={() => addFromTemplate(name)}>
+            <div>{name}</div>
+            <Icon name="plus" />
+          </button>
+        ))}
+        <Form className="row" onSubmit={({ name = '' }) => addOwnUnit(name.trim())}>
+          <div>
+            <input
+              name="name"
+              placeholder="Eigene Einheit, z. B. Arme"
+              aria-label="Name der eigenen Einheit"
+            />
+          </div>
+          <IconButton type="submit" icon="plus" label="Eigene Einheit anlegen" />
+        </Form>
+      </div>
+    </>
+  );
+}
+
+export function PlanPage({ view: { planId } }: { view: ViewOf<'plan'> }) {
+  const data = useAppData();
+  const plan = findPlan(data, planId);
+  if (!plan) return null;
+
+  const rename = (name: string) =>
+    updateData(draft => {
+      const renamedPlan = findPlan(draft, planId);
+      if (renamedPlan) renamedPlan.name = name;
+    });
+
+  return (
+    <main>
+      <PageHeader title="Plan bearbeiten" backTo={{ page: 'training' }}>
+        {planId === data.activePlanId ? (
+          <span className="muted">Aktiv</span>
+        ) : (
+          <TextButton onClick={() => activatePlan(plan)}>Aktivieren</TextButton>
+        )}
+      </PageHeader>
+      <div className="form">
+        <TextField label="Name" value={plan.name} onChange={event => rename(event.target.value)} />
+      </div>
+      {plan.units.map((unit, index) => (
+        <UnitEditor key={index} planId={planId} unit={unit} unitIndex={index} />
+      ))}
+      <AddUnitSection plan={plan} />
+      {data.plans.length > 1 && (
+        <TextButton className="danger" onClick={() => deletePlan(planId)}>
+          Plan löschen
+        </TextButton>
+      )}
+    </main>
+  );
+}

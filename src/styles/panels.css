@@ -1,0 +1,84 @@
+/* Abschnitte: jede Gruppe hat ihre eigene Fläche */
+.list:not(:empty),
+.form,
+.weight-form,
+.workout-exercise,
+.panel,
+main > .stats {
+  background: #ffffff0d;
+  border-radius: 20px;
+  padding: 0 16px;
+}
+
+.panel {
+  padding: 14px 16px;
+}
+
+main > .stats {
+  padding: 14px 8px;
+}
+
+.workout-exercise {
+  margin-top: 18px;
+  padding: 8px 16px 4px;
+}
+
+.list + .list {
+  margin-top: 12px;
+}
+
+.panel select {
+  background: #0004;
+}
+
+.logo {
+  display: block;
+  height: 27px;
+  width: auto;
+}
+
+.date-label {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.panel .week {
+  margin: 0 -6px;
+}
+
+.panel .nutrition-overview {
+  margin: 2px 0;
+}
+
+.centered-link {
+  display: block;
+  margin: 4px auto 0;
+  text-align: center;
+  white-space: normal;
+}
+
+.centered-button {
+  display: block;
+  margin: 26px auto 0;
+}
+
+.stats-three {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+}
+
+label select {
+  flex: 1;
+  width: auto;
+  background: none;
+  margin: 0;
+  padding: 0 18px 0 0;
+  height: 44px;
+  border-radius: 0;
+  text-align: right;
+  text-align-last: right;
+  text-overflow: ellipsis;
+  background:
+    linear-gradient(45deg, #0000 50%, var(--text-muted) 50%) right 5px center/5px 5px no-repeat,
+    linear-gradient(-45deg, #0000 50%, var(--text-muted) 50%) right 0 center/5px 5px no-repeat;
+}

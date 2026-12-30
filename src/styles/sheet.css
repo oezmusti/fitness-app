@@ -1,0 +1,93 @@
+/* Pop-up */
+.sheet-layer .backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #0009;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  max-width: 520px;
+  margin: auto;
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 16px);
+  background: #0d1b3df2;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--glass-edge);
+  transform: translateY(105%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet-layer.open .backdrop {
+  opacity: 1;
+}
+
+.sheet-layer.open .sheet {
+  transform: none;
+}
+
+.sheet-grip {
+  display: block;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: #ffffff40;
+  margin: 0 auto 12px;
+}
+
+.sheet h2 {
+  font-size: 18px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.sheet h2 + .muted {
+  text-align: center;
+  margin: 4px 0 14px;
+}
+
+.sheet .row {
+  min-height: 50px;
+}
+
+.sheet .row > .icon-button {
+  margin: 0;
+}
+
+.portion-count {
+  min-width: 26px;
+  text-align: center;
+}
+
+.toggle {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  color: var(--text-muted);
+}
+
+.toggle.active {
+  background: #ffffff24;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.button-large {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 23px;
+  margin-top: 16px;
+}
+
+.toast {
+  z-index: 7;
+}
