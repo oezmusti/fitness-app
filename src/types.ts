@@ -95,9 +95,16 @@ export interface CurrentExercise {
   sets: CurrentSet[];
 }
 
+/** Laufende Pause, endsAt ist die Uhrzeit in Millisekunden */
+export interface Rest {
+  seconds: number;
+  endsAt: number;
+}
+
 export interface CurrentWorkout {
   unit: string;
   exercises: CurrentExercise[];
+  rest?: Rest;
 }
 
 /* Ernährung */
@@ -194,6 +201,8 @@ export interface AppData {
   dailyGoal: DailyGoal;
   isGoalSet?: boolean;
   suggestion: { date: IsoDate; recipeIds: Partial<Record<Meal, string>> } | null;
+  /** Pause nach jedem Satz, 0 = aus */
+  restSeconds?: number;
   lastBackup?: IsoDate;
   isSample?: boolean;
 }

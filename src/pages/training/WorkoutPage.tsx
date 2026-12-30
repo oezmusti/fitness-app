@@ -3,6 +3,7 @@ import { IconButton, LinkRow, TextButton } from '../../components/buttons';
 import { ExerciseThumbnail } from '../../components/ExerciseImage';
 import { Icon } from '../../components/Icon';
 import { PageHeader } from '../../components/layout';
+import { createRest, getRestSeconds } from '../../domain/rest';
 import { getLastSets, shouldIncreaseWeight } from '../../domain/training';
 import { getData, updateData, useAppData } from '../../stores/appData';
 import { goTo } from '../../stores/navigation';
@@ -51,12 +52,13 @@ interface SetRowProps {
   set: CurrentSet;
   lastSet: PerformedSet | undefined;
   onChange: (change: Partial<CurrentSet>) => void;
+  onToggleDone: () => void;
 }
 
-function SetRow({ number, set, lastSet, onChange }: SetRowProps) {
+function SetRow({ number, set, lastSet, onChange, onToggleDone }: SetRowProps) {
   const toggleDone = () => {
     if (!set.isDone && !parseNumber(set.reps)) return showToast('Trag zuerst die Wiederholungen ein.');
-    onChange({ isDone: !set.isDone });
+    onToggleDone();
   };
   return (
     <div className={classNames('set', set.isDone && 'done')}>
@@ -109,6 +111,15 @@ function ExerciseSection({ exercise, exerciseIndex }: ExerciseSectionProps) {
       const set = currentSets[setIndex];
       if (set) Object.assign(set, change);
     });
+  /** Ein abgehakter Satz startet die Pause, ein zurückgenommener beendet sie. */
+  const toggleSetDone = (setIndex: number) =>
+    updateData(data => {
+      const { currentWorkout } = data;
+      const set = currentWorkout?.exercises[exerciseIndex]?.sets[setIndex];
+      if (!currentWorkout || !set) return;
+      set.isDone = !set.isDone;
+      currentWorkout.rest = set.isDone ? createRest(getRestSeconds(data), Date.now()) : undefined;
+    });
   const addSet = () =>
     updateSets(currentSets => {
       const { kg = '', reps = '' } = currentSets.at(-1) ?? {};
@@ -160,6 +171,7 @@ function ExerciseSection({ exercise, exerciseIndex }: ExerciseSectionProps) {
           set={set}
           lastSet={lastSets?.[index]}
           onChange={change => changeSet(index, change)}
+          onToggleDone={() => toggleSetDone(index)}
         />
       ))}
       <TextButton onClick={addSet}>Satz hinzufügen</TextButton>

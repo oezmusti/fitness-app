@@ -24,6 +24,7 @@ import { ExercisePage } from './pages/training/ExercisePage';
 import { ExercisePickerPage } from './pages/training/ExercisePickerPage';
 import { ExercisesPage } from './pages/training/ExercisesPage';
 import { PlanPage } from './pages/training/PlanPage';
+import { RestTimer } from './pages/training/RestTimer';
 import { TodayOnlyPage } from './pages/training/TodayOnlyPage';
 import { TrainingPage } from './pages/training/TrainingPage';
 import { UnitPage } from './pages/training/UnitPage';
@@ -103,6 +104,7 @@ export function App() {
         <CurrentPage key={visitId} view={view} transition={transition} />
       </div>
       <Navigation isInert={isSheetOpen} />
+      <RestTimer />
       <Toast />
       <UpdateBanner />
       <MealSheet />

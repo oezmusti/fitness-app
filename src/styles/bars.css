@@ -121,3 +121,63 @@ b.number {
   -webkit-hyphens: none;
   overflow-wrap: normal;
 }
+
+/* Pausentimer, steht an der Stelle der Meldungen. Meldungen rücken darüber. */
+.rest-timer {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: min(380px, calc(100% - 48px));
+  padding: 8px 18px 11px;
+  border-radius: 24px;
+  background: #142a5ee0;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow:
+    var(--glass-edge),
+    0 10px 30px #0008;
+  font-size: 14px;
+}
+
+.rest-timer b {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.rest-timer-action {
+  text-align: right;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.rest-timer .progress-bar {
+  grid-column: 1 / -1;
+}
+
+.rest-timer .progress-bar i {
+  transition: width 0.25s linear;
+}
+
+.keyboard-open .rest-timer {
+  visibility: hidden;
+}
+
+.rest-timer ~ .toast,
+.rest-timer ~ [role='status'] .toast {
+  bottom: calc(env(safe-area-inset-bottom) + 146px);
+}
+
+#app:has(~ .rest-timer) main {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 160px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .rest-timer {
+    background: #142a5e;
+  }
+}

@@ -16,6 +16,7 @@ import { parseNumber } from '../../utils/format';
 import { NeedsInfo } from '../profile/NeedsInfo';
 import { ProfileForm } from '../profile/ProfileForm';
 import { BackupRow } from './BackupRow';
+import { RestSetting } from './RestSetting';
 import { Sources } from './Sources';
 
 const DEFAULT_KCAL = 2000;
@@ -87,6 +88,8 @@ export const SettingsPage = () => (
     <SectionTitle title="Tagesziel" />
     <DailyGoalForm />
     <NeedsInfo />
+    <SectionTitle title="Training" />
+    <RestSetting />
     <DataSection />
     <SectionTitle title="Support und Feedback" />
     <div className="list">
