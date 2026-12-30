@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { LinkRow, TextButton } from '../../components/buttons';
+import { useCallback, useState } from 'react';
+import { Button, LinkRow, TextButton } from '../../components/buttons';
 import { PageHeader } from '../../components/layout';
 import { ReorderList } from '../../components/ReorderList';
+import { Sheet } from '../../components/Sheet';
 import { getDurationMinutes, getPerformedExercises } from '../../domain/training';
 import { getData, updateData, useAppData } from '../../stores/appData';
 import { goTo } from '../../stores/navigation';
@@ -17,7 +18,7 @@ function finishWorkout() {
   const { currentWorkout } = getData();
   if (!currentWorkout) return;
   const exercises = getPerformedExercises(currentWorkout.exercises);
-  if (!exercises.length) return showToast('Hak zuerst mindestens einen Arbeitssatz ab.');
+  if (!exercises.length) return;
 
   const durationMinutes = getDurationMinutes(currentWorkout.startedAt, Date.now());
   const workout: Workout = {
@@ -73,8 +74,16 @@ const moveExercise = (fromIndex: number, toIndex: number) =>
 export function WorkoutPage() {
   const { currentWorkout } = useAppData();
   const [isReordering, setIsReordering] = useState(false);
+  const [isAskingToFinish, setIsAskingToFinish] = useState(false);
+  const closeFinishSheet = useCallback(() => setIsAskingToFinish(false), []);
   if (!currentWorkout) return null;
   const { unit, startedAt, exercises } = currentWorkout;
+  const askToFinish = () => {
+    if (!getPerformedExercises(exercises).length) {
+      return showToast('Hak zuerst mindestens einen Arbeitssatz ab.');
+    }
+    setIsAskingToFinish(true);
+  };
   return (
     <main>
       <PageHeader
@@ -86,7 +95,7 @@ export function WorkoutPage() {
         }
         backTo={{ page: 'today' }}
       >
-        <TextButton onClick={finishWorkout}>Beenden</TextButton>
+        <TextButton onClick={askToFinish}>Beenden</TextButton>
       </PageHeader>
       {exercises.length > 1 && (
         <div className="split-row">
@@ -113,6 +122,14 @@ export function WorkoutPage() {
         />
       </div>
       <DiscardSection />
+      <Sheet label="Training beenden" isOpen={isAskingToFinish} onClose={closeFinishSheet}>
+        <h2>Training wirklich beenden?</h2>
+        <p className="muted">Gespeichert werden nur abgehakte Sätze.</p>
+        <div className="split-row">
+          <TextButton onClick={closeFinishSheet}>Weitermachen</TextButton>
+          <Button onClick={finishWorkout}>Beenden</Button>
+        </div>
+      </Sheet>
     </main>
   );
 }
