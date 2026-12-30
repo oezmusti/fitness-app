@@ -166,7 +166,12 @@
   padding: 4px 0;
 }
 
-.workout-exercise > .text-button {
+.set-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.set-actions .text-button {
   font-size: 14px;
 }
 
@@ -200,6 +205,13 @@ div.set.muted {
   font-weight: 600;
   padding: 0 4px;
   border-radius: 9px;
+}
+
+.set > .icon-button.remove-set {
+  /* Niedriger als sonst, damit die Zeilen beim Umschalten nicht springen */
+  height: 40px;
+  color: var(--danger);
+  margin-right: -6px;
 }
 
 .set.done input {

@@ -1,5 +1,6 @@
 import { type ComponentType, useEffect, useLayoutEffect, useState } from 'react';
 import { Navigation } from './components/Navigation';
+import { PortraitHint } from './components/PortraitHint';
 import { Toast } from './components/Toast';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useKeyboardBehavior } from './hooks/useKeyboardBehavior';
@@ -108,6 +109,7 @@ export function App() {
       <Toast />
       <UpdateBanner />
       <MealSheet />
+      <PortraitHint />
     </>
   );
 }

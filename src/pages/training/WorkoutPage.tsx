@@ -5,7 +5,7 @@ import { Icon } from '../../components/Icon';
 import { PageHeader } from '../../components/layout';
 import { createRest, getRestSeconds } from '../../domain/rest';
 import { getLastSets, shouldIncreaseWeight } from '../../domain/training';
-import { getData, updateData, useAppData } from '../../stores/appData';
+import { getData, updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
 import { goTo } from '../../stores/navigation';
 import { showToast } from '../../stores/toast';
 import type { CurrentExercise, CurrentSet, PerformedSet, Workout } from '../../types';
@@ -13,7 +13,7 @@ import { today } from '../../utils/dates';
 import { classNames } from '../../utils/dom';
 import { createId, formatNumber, parseNumber } from '../../utils/format';
 
-/** Speichert das Training. Es zählen nur abgehakte Sätze. */
+/** Speichert das Training. Es zählen nur abgehakte Sätze mit Wiederholungen. */
 function finishWorkout() {
   const { currentWorkout } = getData();
   if (!currentWorkout) return;
@@ -21,7 +21,7 @@ function finishWorkout() {
     .map(({ name, sets }) => ({
       name,
       sets: sets
-        .filter(set => set.isDone)
+        .filter(set => set.isDone && parseNumber(set.reps))
         .map(({ kg, reps }) => ({ kg: parseNumber(kg), reps: parseNumber(reps) })),
     }))
     .filter(({ sets }) => sets.length > 0);
@@ -53,9 +53,11 @@ interface SetRowProps {
   lastSet: PerformedSet | undefined;
   onChange: (change: Partial<CurrentSet>) => void;
   onToggleDone: () => void;
+  /** Mit onRemove steht statt des Hakens ein Kreuz zum Entfernen. */
+  onRemove?: () => void;
 }
 
-function SetRow({ number, set, lastSet, onChange, onToggleDone }: SetRowProps) {
+function SetRow({ number, set, lastSet, onChange, onToggleDone, onRemove }: SetRowProps) {
   const toggleDone = () => {
     if (!set.isDone && !parseNumber(set.reps)) return showToast('Trag zuerst die Wiederholungen ein.');
     onToggleDone();
@@ -78,15 +80,26 @@ function SetRow({ number, set, lastSet, onChange, onToggleDone }: SetRowProps) {
         value={set.reps}
         onChange={event => onChange({ reps: event.target.value })}
       />
-      <button
-        type="button"
-        className={classNames('icon-button check', set.isDone && 'active pop')}
-        aria-pressed={set.isDone}
-        aria-label={`Satz ${number} erledigt`}
-        onClick={toggleDone}
-      >
-        <Icon name="check" />
-      </button>
+      {onRemove ? (
+        <button
+          type="button"
+          className="icon-button remove-set"
+          aria-label={`Satz ${number} entfernen`}
+          onClick={onRemove}
+        >
+          <Icon name="close" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className={classNames('icon-button check', set.isDone && 'active pop')}
+          aria-pressed={set.isDone}
+          aria-label={`Satz ${number} erledigt`}
+          onClick={toggleDone}
+        >
+          <Icon name="check" />
+        </button>
+      )}
     </div>
   );
 }
@@ -99,6 +112,7 @@ interface ExerciseSectionProps {
 function ExerciseSection({ exercise, exerciseIndex }: ExerciseSectionProps) {
   const { name, targetReps, sets } = exercise;
   const { workouts } = useAppData();
+  const [isRemoving, setIsRemoving] = useState(false);
   const lastSets = getLastSets(workouts, name);
 
   const updateSets = (change: (sets: CurrentSet[]) => void) =>
@@ -125,6 +139,12 @@ function ExerciseSection({ exercise, exerciseIndex }: ExerciseSectionProps) {
       const { kg = '', reps = '' } = currentSets.at(-1) ?? {};
       currentSets.push({ kg, reps, isDone: false });
     });
+  const removeSet = (setIndex: number) => {
+    updateDataWithUndo('Satz entfernt.', data => {
+      data.currentWorkout?.exercises[exerciseIndex]?.sets.splice(setIndex, 1);
+    });
+    if (sets.length === 1) setIsRemoving(false);
+  };
 
   return (
     <section className="workout-exercise">
@@ -172,9 +192,17 @@ function ExerciseSection({ exercise, exerciseIndex }: ExerciseSectionProps) {
           lastSet={lastSets?.[index]}
           onChange={change => changeSet(index, change)}
           onToggleDone={() => toggleSetDone(index)}
+          onRemove={isRemoving ? () => removeSet(index) : undefined}
         />
       ))}
-      <TextButton onClick={addSet}>Satz hinzufügen</TextButton>
+      <div className="set-actions">
+        <TextButton onClick={addSet}>Satz hinzufügen</TextButton>
+        {sets.length > 0 && (
+          <TextButton onClick={() => setIsRemoving(!isRemoving)}>
+            {isRemoving ? 'Fertig' : 'Satz entfernen'}
+          </TextButton>
+        )}
+      </div>
     </section>
   );
 }
