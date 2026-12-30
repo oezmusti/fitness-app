@@ -1,0 +1,119 @@
+/* Landingpage im normalen Browser */
+.landing {
+  max-width: 520px;
+  margin: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.landing main {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+}
+
+.landing-header {
+  padding: calc(env(safe-area-inset-top) + 16px) 0 8px;
+}
+
+.landing-hero {
+  display: grid;
+  gap: 28px;
+  justify-items: center;
+  margin: 20px 0 28px;
+  text-align: center;
+}
+
+.landing-hero h1 {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.landing-hero p {
+  margin: 12px 0 20px;
+  font-size: 17px;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.landing-hero .button {
+  min-height: 44px;
+  margin: auto;
+  padding: 0 22px;
+  border-radius: 22px;
+}
+
+.landing-hero img {
+  width: 230px;
+  height: auto;
+  border: 5px solid #1b2438;
+  border-radius: 38px;
+  box-shadow: 0 20px 60px #0a3aa866;
+}
+
+.landing .row {
+  padding: 13px 0;
+}
+
+.landing .row .muted {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.landing .row b svg.icon {
+  display: inline-block;
+  vertical-align: -4px;
+  color: var(--accent-text);
+}
+
+#installieren {
+  scroll-margin-top: 8px;
+}
+
+.install-steps {
+  margin: 0;
+  list-style: none;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.inline-link {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.existing-entries {
+  margin-top: 8px;
+}
+
+@media (min-width: 860px) {
+  .landing {
+    max-width: 880px;
+  }
+
+  .landing-hero {
+    grid-template-columns: 1fr auto;
+    gap: 64px;
+    align-items: center;
+    margin: 32px 0 48px;
+    text-align: left;
+  }
+
+  .landing-hero h1 {
+    font-size: 46px;
+  }
+
+  .landing-hero .button {
+    margin: 0;
+  }
+}

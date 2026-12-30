@@ -1,4 +1,5 @@
 import { IconButton, LinkRow, TextButton } from '../../components/buttons';
+import { FileRow } from '../../components/FileRow';
 import { PageHeader, SectionTitle } from '../../components/layout';
 import { getActivePlan, getNextUnitIndex } from '../../domain/training';
 import { updateData, useAppData } from '../../stores/appData';
@@ -7,6 +8,7 @@ import type { TrainingPlan, TrainingUnit } from '../../types';
 import { formatDate } from '../../utils/dates';
 import { createId, pluralize } from '../../utils/format';
 import { activatePlan } from './activatePlan';
+import { importPlan } from './sharePlan';
 import { startWorkout } from './startWorkout';
 import { TrainingTabs } from './TrainingTabs';
 
@@ -96,6 +98,13 @@ export function TrainingPage() {
           <OtherPlanRow key={plan.id} plan={plan} />
         ))}
         {otherPlans.length === 0 && <p className="row muted">Kein weiterer Plan.</p>}
+      </div>
+      <div className="list">
+        <FileRow
+          title="Plan aus Datei laden"
+          description="Zum Beispiel von einem Freund, kommt als weiterer Plan dazu"
+          onSelect={importPlan}
+        />
       </div>
     </main>
   );

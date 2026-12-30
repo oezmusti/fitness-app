@@ -7,6 +7,7 @@ Web-App für Training und Ernährung. Läuft auf dem iPhone vom Home-Bildschirm,
 - 56 Rezepte zum Kochen, tägliche Essensideen, Tagebuch mit Kalorien und Protein
 - Kalorien- und Proteinbedarf nach Mifflin-St. Jeor, Ziel wählbar
 - Barcode-Scan über Open Food Facts
+- Trainingspläne als JSON-Datei teilen und laden
 
 Alle Einträge bleiben in einer Datenbank auf dem Gerät (IndexedDB). In diesem Repo liegen keine persönlichen Daten. Backup-Dateien bitte nie hier hochladen.
 
@@ -22,6 +23,8 @@ npm run dev
 ```
 
 Die App läuft danach unter http://localhost:5173 und zeigt Änderungen sofort an. VS Code schlägt beim Öffnen des Ordners passende Erweiterungen vor. Mit Prettier wird der Code beim Speichern automatisch formatiert.
+
+Online erscheint im normalen Browser statt der App die Landingpage mit der Anleitung zum Installieren. Die App selbst öffnet sich nur vom Home-Bildschirm. Lokal siehst du immer die App, die Landingpage liegt unter http://localhost:5173/?landing.
 
 Die lokale App hat eigene Einträge. Sie sieht und ändert nichts von dem, was auf dem Handy gespeichert ist.
 
@@ -71,6 +74,7 @@ vite-plugins/    Erzeugt beim Build den Offline-Speicher
 | ein Rezept ergänzen          | `src/data/recipes.ts`                                                 |
 | eine Übung ergänzen          | `src/data/exercises.ts`, Bilder in `public/img`                       |
 | die Startseite ändern        | `src/pages/today/TodayPage.tsx`                                       |
+| die Landingpage ändern       | `src/pages/landing/LandingPage.tsx`                                   |
 | eine neue Seite anlegen      | Datei in `src/pages`, dann eintragen in `App.tsx` und `navigation.ts` |
 | etwas Neues dauerhaft merken | `AppData` in `src/types.ts`, ändern mit `updateData`                  |
 

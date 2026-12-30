@@ -1,4 +1,4 @@
-import { IconButton, TextButton } from '../../components/buttons';
+import { IconButton, LinkRow, TextButton } from '../../components/buttons';
 import { ExerciseThumbnail } from '../../components/ExerciseImage';
 import { MuscleSummary } from '../../components/exerciseRows';
 import { Form, TextField } from '../../components/Form';
@@ -11,16 +11,9 @@ import { findPlan } from '../../domain/training';
 import { updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
 import { goTo, resetTo, type ViewOf } from '../../stores/navigation';
 import type { AppData, PlannedExercise, TrainingPlan, TrainingUnit } from '../../types';
+import { getUniqueName } from '../../utils/format';
 import { activatePlan } from './activatePlan';
-
-/** Hängt eine Nummer an, wenn es den Namen im Plan schon gibt. */
-function getUniqueUnitName(units: TrainingUnit[], name: string) {
-  const isTaken = (candidate: string) => units.some(unit => unit.name === candidate);
-  if (!isTaken(name)) return name;
-  let number = 2;
-  while (isTaken(`${name} ${number}`)) number++;
-  return `${name} ${number}`;
-}
+import { exportPlan } from './sharePlan';
 
 const openExercisePicker = (planId: string, unitIndex: number) =>
   goTo({ page: 'exercisePicker', purpose: { type: 'plan', planId, unitIndex }, selectedNames: [] });
@@ -116,8 +109,9 @@ function AddUnitSection({ plan }: { plan: TrainingPlan }) {
     updateData(data => {
       findPlan(data, plan.id)?.units.push(unit);
     });
+  const unitNames = plan.units.map(unit => unit.name);
   const addFromTemplate = (templateName: string) =>
-    addUnit({ ...createUnit(templateName), name: getUniqueUnitName(plan.units, templateName) });
+    addUnit({ ...createUnit(templateName), name: getUniqueName(unitNames, templateName) });
   const addOwnUnit = (name: string) => {
     if (!name) return;
     addUnit({ name, exercises: [] });
@@ -176,6 +170,19 @@ export function PlanPage({ view: { planId } }: { view: ViewOf<'plan'> }) {
         <UnitEditor key={index} planId={planId} unit={unit} unitIndex={index} />
       ))}
       <AddUnitSection plan={plan} />
+      {plan.units.length > 0 && (
+        <>
+          <SectionTitle title="Weitergeben" />
+          <div className="list">
+            <LinkRow
+              title="Plan als Datei teilen"
+              description="Enthält nur den Plan, keine Gewichte oder Trainings"
+              icon="share"
+              onClick={() => exportPlan(plan)}
+            />
+          </div>
+        </>
+      )}
       {data.plans.length > 1 && (
         <TextButton className="danger" onClick={() => deletePlan(planId)}>
           Plan löschen

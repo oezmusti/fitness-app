@@ -32,3 +32,18 @@ export function createEmptyData(): AppData {
     suggestion: null,
   };
 }
+
+/** Wurde schon etwas eingetragen oder an den Plänen geändert? */
+export function hasEntries({
+  workouts,
+  currentWorkout,
+  foodLog,
+  ownFoods,
+  weights,
+  profile,
+  plans,
+}: AppData) {
+  const hasChangedPlans = JSON.stringify(plans) !== JSON.stringify(createEmptyData().plans);
+  const lists = [workouts, foodLog, ownFoods, weights];
+  return lists.some(list => list.length > 0) || Boolean(currentWorkout ?? profile) || hasChangedPlans;
+}

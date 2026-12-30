@@ -5,32 +5,11 @@ import { getData, replaceDataWithUndo, updateData } from '../stores/appData';
 import { resetTo } from '../stores/navigation';
 import { showToast } from '../stores/toast';
 import { today } from '../utils/dates';
+import { createJsonFile, shareOrDownload } from './files';
 
 function createBackupFile(): File {
   const content = JSON.stringify(toStorageFormat({ ...getData(), lastBackup: today() }));
-  return new File([content], `boost-backup-${today()}.json`, { type: 'application/json' });
-}
-
-function downloadFile(file: File) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(file);
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-}
-
-/** Auf dem iPhone öffnet sich das Teilen-Menü, sonst wird die Datei geladen. Liefert false beim Abbrechen. */
-async function shareOrDownload(file: File): Promise<boolean> {
-  try {
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file] });
-      return true;
-    }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return false;
-  }
-  downloadFile(file);
-  return true;
+  return createJsonFile(`boost-backup-${today()}`, content);
 }
 
 export async function saveBackup() {

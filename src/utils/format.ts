@@ -13,3 +13,11 @@ export const createId = (): string => Math.random().toString(36).slice(2, 9);
 
 /** Anteil in Prozent, höchstens 100 */
 export const toPercent = (value: number, goal: number) => (goal ? Math.min(100, (value / goal) * 100) : 0);
+
+/** Hängt eine Nummer an, wenn es den Namen schon gibt: "Push", "Push 2", "Push 3" */
+export function getUniqueName(existingNames: string[], name: string): string {
+  if (!existingNames.includes(name)) return name;
+  let number = 2;
+  while (existingNames.includes(`${name} ${number}`)) number++;
+  return `${name} ${number}`;
+}

@@ -1,5 +1,5 @@
-import { useRef } from 'react';
 import { Button, LinkRow } from '../../components/buttons';
+import { FileRow } from '../../components/FileRow';
 import { Form, TextField } from '../../components/Form';
 import { Icon } from '../../components/Icon';
 import { PageHeader, SectionTitle } from '../../components/layout';
@@ -53,13 +53,12 @@ function replaceAllData(message: string, data: AppData) {
 
 function DataSection() {
   const { isSample } = useAppData();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   return (
     <>
       <SectionTitle title="Daten" />
       <div className="list">
         <BackupRow noBackupText="Am besten in iCloud Drive" />
-        <LinkRow title="Backup laden" onClick={() => fileInputRef.current?.click()} />
+        <FileRow title="Backup laden" onSelect={loadBackup} />
         {isPreview && !isSample && (
           <LinkRow
             title="Beispiele laden"
@@ -76,18 +75,6 @@ function DataSection() {
           </div>
         </button>
       </div>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".json,application/json"
-        hidden
-        onChange={event => {
-          const file = event.target.files?.[0];
-          if (file) loadBackup(file);
-          // Damit sich dieselbe Datei noch einmal wählen lässt
-          event.target.value = '';
-        }}
-      />
       <p className="note">Deine Daten liegen nur auf diesem Gerät.</p>
     </>
   );
