@@ -75,6 +75,17 @@
   margin-right: -12px;
 }
 
+.meal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meal-title svg {
+  flex: none;
+  color: var(--accent-text);
+}
+
 /* Knöpfe */
 .icon-button {
   width: 44px;

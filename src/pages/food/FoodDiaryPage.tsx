@@ -1,3 +1,4 @@
+import { BowlFoodIcon, CoffeeIcon, CookieIcon, CookingPotIcon, BreadIcon,  type Icon } from '@phosphor-icons/react';
 import { IconButton, LinkRow } from '../../components/buttons';
 import { DateSwitcher } from '../../components/DateSwitcher';
 import { PageHeader, SectionTitle } from '../../components/layout';
@@ -9,6 +10,13 @@ import type { FoodLogEntry, Meal } from '../../types';
 import { addDays, formatDate, today } from '../../utils/dates';
 import { formatNumber, toPercent } from '../../utils/format';
 import { FoodTabs } from './FoodTabs';
+
+const MEAL_ICONS: Record<Meal, Icon> = {
+  Frühstück: BreadIcon,
+  Mittag: BowlFoodIcon,
+  Abend: CookingPotIcon,
+  Snack: CookieIcon,
+};
 
 const removeEntry = (entryId: string) =>
   updateDataWithUndo('Eintrag gelöscht.', data => {
@@ -47,6 +55,16 @@ const EntryRow = ({ entry }: { entry: FoodLogEntry }) => (
   </div>
 );
 
+function MealTitle({ meal }: { meal: Meal }) {
+  const MealIcon = MEAL_ICONS[meal];
+  return (
+    <span className="meal-title">
+      <MealIcon size={22} aria-hidden="true" />
+      {meal}
+    </span>
+  );
+}
+
 interface MealSectionProps {
   meal: Meal;
   entries: FoodLogEntry[];
@@ -55,7 +73,7 @@ interface MealSectionProps {
 
 const MealSection = ({ meal, entries, onAdd }: MealSectionProps) => (
   <>
-    <SectionTitle title={meal}>
+    <SectionTitle title={<MealTitle meal={meal} />}>
       {entries.length > 0 && (
         <span className="muted number">{formatNumber(sumNutrition(entries).kcal, 0)} kcal</span>
       )}
