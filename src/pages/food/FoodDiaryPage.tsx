@@ -1,4 +1,4 @@
-import { BowlFoodIcon, CoffeeIcon, CookieIcon, CookingPotIcon, BreadIcon,  type Icon } from '@phosphor-icons/react';
+import { BowlFoodIcon, CookieIcon, CookingPotIcon, BreadIcon, type Icon } from '@phosphor-icons/react';
 import { IconButton, LinkRow } from '../../components/buttons';
 import { DateSwitcher } from '../../components/DateSwitcher';
 import { PageHeader, SectionTitle } from '../../components/layout';
