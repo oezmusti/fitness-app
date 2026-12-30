@@ -140,6 +140,11 @@ svg.icon {
   border-bottom: 1px solid var(--line);
 }
 
+a.row {
+  color: inherit;
+  text-decoration: none;
+}
+
 .row:last-child {
   border-bottom: 0;
 }

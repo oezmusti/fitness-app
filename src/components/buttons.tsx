@@ -43,3 +43,20 @@ export const LinkRow = ({ title, description, icon = 'next', onClick }: LinkRowP
     <Icon name={icon} />
   </button>
 );
+
+interface ExternalLinkRowProps {
+  title: string;
+  description?: ReactNode;
+  url: string;
+}
+
+/** Zeile in einer Liste, die eine andere Website oder App öffnet. Boost bleibt dabei offen. */
+export const ExternalLinkRow = ({ title, description, url }: ExternalLinkRowProps) => (
+  <a className="row" href={url} target="_blank" rel="noopener noreferrer">
+    <div>
+      <b>{title}</b>
+      {description && <span className="muted">{description}</span>}
+    </div>
+    <Icon name="next" />
+  </a>
+);

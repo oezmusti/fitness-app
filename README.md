@@ -74,6 +74,7 @@ vite-plugins/    Erzeugt beim Build den Offline-Speicher
 | ein Rezept ergänzen          | `src/data/recipes.ts`                                                 |
 | eine Übung ergänzen          | `src/data/exercises.ts`, Bilder in `public/img`                       |
 | die Startseite ändern        | `src/pages/today/TodayPage.tsx`                                       |
+| den Instagram-Kontakt ändern | `src/config.ts`                                                       |
 | die Landingpage ändern       | `src/pages/landing/LandingPage.tsx`                                   |
 | eine neue Seite anlegen      | Datei in `src/pages`, dann eintragen in `App.tsx` und `navigation.ts` |
 | etwas Neues dauerhaft merken | `AppData` in `src/types.ts`, ändern mit `updateData`                  |

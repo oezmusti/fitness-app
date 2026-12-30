@@ -1,9 +1,9 @@
-import { Button, LinkRow } from '../../components/buttons';
+import { Button, ExternalLinkRow, LinkRow } from '../../components/buttons';
 import { FileRow } from '../../components/FileRow';
 import { Form, TextField } from '../../components/Form';
 import { Icon } from '../../components/Icon';
 import { PageHeader, SectionTitle } from '../../components/layout';
-import { APP_VERSION, isPreview } from '../../config';
+import { APP_VERSION, isPreview, SUPPORT_INSTAGRAM_NAME } from '../../config';
 import { calculateNeeds } from '../../domain/body';
 import { createEmptyData } from '../../domain/initialData';
 import { loadBackup } from '../../services/backup';
@@ -88,6 +88,14 @@ export const SettingsPage = () => (
     <DailyGoalForm />
     <NeedsInfo />
     <DataSection />
+    <SectionTitle title="Support und Feedback" />
+    <div className="list">
+      <ExternalLinkRow
+        title="Nachricht auf Instagram schreiben"
+        description={`Frage, Fehler oder Idee? Schreib @${SUPPORT_INSTAGRAM_NAME} eine DM.`}
+        url={`https://www.instagram.com/${SUPPORT_INSTAGRAM_NAME}/`}
+      />
+    </div>
     <SectionTitle title="Boost" />
     <div className="list">
       <button type="button" className="row" onClick={searchForUpdates}>

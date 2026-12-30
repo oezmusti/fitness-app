@@ -1,5 +1,8 @@
 export const APP_VERSION = __APP_VERSION__;
 
+/** Hier schreiben Nutzer eine Nachricht, wenn sie Hilfe brauchen oder eine Idee haben. */
+export const SUPPORT_INSTAGRAM_NAME = 'oez_musti';
+
 /**
  * Unter diesen Namen liegen die Einträge auf dem Gerät.
  * Nicht ändern: Sonst findet die App die gespeicherten Trainings und Mahlzeiten nicht mehr.
