@@ -25,6 +25,7 @@ const TAB_OF_PAGE: Record<PageName, TabPage> = {
   exercise: 'training',
   exercisePicker: 'training',
   workout: 'training',
+  workoutFinished: 'training',
   workoutSummary: 'training',
   foodDiary: 'foodDiary',
   addFood: 'foodDiary',

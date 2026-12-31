@@ -43,6 +43,7 @@ export type View =
   | { page: 'exercise'; exerciseName: string }
   | ({ page: 'exercisePicker'; purpose: PickerPurpose; selectedNames: string[] } & ExerciseFilterState)
   | { page: 'workout' }
+  | { page: 'workoutFinished'; workoutId: string }
   | { page: 'workoutSummary'; workoutId: string }
   | { page: 'foodDiary'; date?: IsoDate; category?: string }
   | ({ page: 'addFood' } & FoodEntryState)
@@ -92,7 +93,7 @@ const MAIN_PAGES: PageName[] = [
 ];
 
 /** Seiten, auf die „Zurück“ nicht führt */
-const PAGES_WITHOUT_RETURN: PageName[] = ['barcode', 'newProduct', 'exercisePicker'];
+const PAGES_WITHOUT_RETURN: PageName[] = ['barcode', 'newProduct', 'exercisePicker', 'workoutFinished'];
 
 const MAX_HISTORY_LENGTH = 30;
 

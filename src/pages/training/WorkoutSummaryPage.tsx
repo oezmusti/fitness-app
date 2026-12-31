@@ -1,12 +1,13 @@
-import { TextButton } from '../../components/buttons';
+import { LinkRow, TextButton } from '../../components/buttons';
 import { ExerciseRow } from '../../components/exerciseRows';
 import { Icon } from '../../components/Icon';
 import { PageHeader } from '../../components/layout';
 import { Change } from '../../components/numbers';
+import { RatingIcon } from '../../components/RatingButtons';
 import { sumCardioMinutes } from '../../domain/cardio';
 import { compareWithPrevious, formatPerformance, formatSets, NOTICEABLE_CHANGE } from '../../domain/training';
 import { updateDataWithUndo, useAppData } from '../../stores/appData';
-import { resetTo, type ViewOf } from '../../stores/navigation';
+import { goTo, resetTo, type ViewOf } from '../../stores/navigation';
 import type { Workout } from '../../types';
 import { formatDate, LONG_DATE } from '../../utils/dates';
 import { formatNumber } from '../../utils/format';
@@ -38,6 +39,7 @@ export function WorkoutSummaryPage({ view: { workoutId } }: { view: ViewOf<'work
 
   const comparisons = compareWithPrevious(workouts, workout);
   const hasStrength = comparisons.some(({ exercise }) => !exercise.intervals);
+  const hasRating = Boolean(workout.rating) || workout.exercises.some(({ rating }) => rating);
   return (
     <main>
       <PageHeader title={workout.unit} backTo={{ page: 'training' }} />
@@ -45,7 +47,10 @@ export function WorkoutSummaryPage({ view: { workoutId } }: { view: ViewOf<'work
         {formatDate(workout.date, LONG_DATE)}
         {workout.durationMinutes && ` · ${workout.durationMinutes} Min.`}
       </p>
-      <p className="headline">{getHeadline(workout, comparisons)}</p>
+      <p className="headline summary-headline">
+        {workout.rating && <RatingIcon rating={workout.rating} />}
+        {getHeadline(workout, comparisons)}
+      </p>
       <div className="list">
         {comparisons.map(({ exercise, previous, change }, index) => (
           <ExerciseRow
@@ -53,6 +58,7 @@ export function WorkoutSummaryPage({ view: { workoutId } }: { view: ViewOf<'work
             name={exercise.name}
             right={
               <>
+                {exercise.rating && <RatingIcon rating={exercise.rating} />}
                 {/* Ohne Wert zeigt Change „neu“. Bei wiederholtem Kardio stimmt das nicht. */}
                 {(change !== null || !previous) && <Change value={change} unit="%" />}
                 <Icon name="next" />
@@ -72,6 +78,12 @@ export function WorkoutSummaryPage({ view: { workoutId } }: { view: ViewOf<'work
         {hasStrength &&
           ' Verglichen wird das geschätzte Gewicht für eine Wiederholung aus deinem besten Satz.'}
       </p>
+      <div className="list">
+        <LinkRow
+          title={hasRating ? 'Bewertung ändern' : 'Training bewerten'}
+          onClick={() => goTo({ page: 'workoutFinished', workoutId })}
+        />
+      </div>
       <TextButton className="danger" onClick={() => deleteWorkout(workoutId)}>
         Training löschen
       </TextButton>

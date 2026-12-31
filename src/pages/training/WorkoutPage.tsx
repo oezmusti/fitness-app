@@ -29,7 +29,7 @@ function finishWorkout() {
     exercises,
     ...(durationMinutes && { durationMinutes }),
   };
-  goTo({ page: 'workoutSummary', workoutId: workout.id });
+  goTo({ page: 'workoutFinished', workoutId: workout.id });
   updateData(data => {
     data.workouts.push(workout);
     data.currentWorkout = null;

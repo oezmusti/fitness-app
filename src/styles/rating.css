@@ -1,0 +1,85 @@
+/* Lob nach dem Training und Bewertungen */
+.praise {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 20px 0 0;
+  text-align: center;
+}
+
+.praise h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.praise-star {
+  color: var(--warm-up);
+  filter: drop-shadow(0 0 28px #ffc56b80);
+  animation: star-in 0.7s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+@keyframes star-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-140deg);
+  }
+}
+
+.rating-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rating-buttons button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 0 8px;
+  border-radius: 14px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.rating-buttons .active {
+  background: var(--fill);
+  font-weight: 600;
+}
+
+.rating-buttons.compact {
+  grid-template-columns: repeat(3, 40px);
+  gap: 0;
+  flex: none;
+  margin-right: -7px;
+}
+
+.rating-buttons.compact button {
+  height: 44px;
+  align-content: center;
+  padding: 0;
+}
+
+.rating-buttons .bad,
+.rating-icon.bad {
+  color: var(--danger);
+}
+
+.rating-buttons .ok,
+.rating-icon.ok {
+  color: var(--warm-up);
+}
+
+.rating-buttons .good,
+.rating-icon.good {
+  color: var(--success);
+}
+
+.rating-icon {
+  flex: none;
+}
+
+.summary-headline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

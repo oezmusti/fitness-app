@@ -21,7 +21,9 @@ const STORED_BY_OLD_VERSION = {
     },
   ],
   active: 'p1',
-  log: [{ id: 'a', d: '2026-12-01', unit: 'Push', ex: [{ n: 'Bankdrücken', sets: [[50, 8]] }] }],
+  log: [
+    { id: 'a', d: '2026-12-01', unit: 'Push', rating: 'good', ex: [{ n: 'Bankdrücken', sets: [[50, 8]] }] },
+  ],
   cur: { unit: 'Push', ex: [{ n: 'Bankdrücken', rep: '6–10', sets: [{ kg: '52,5', r: '', ok: false }] }] },
   food: [{ id: 'b', d: '2026-12-01', meal: 'Mittag', n: 'Reis', g: 100, kcal: 130, p: 3, kh: 28, f: 0 }],
   own: [{ n: 'Riegel', g: 100, kcal: 400, p: 30, kh: 40, f: 10, def: 50, code: '123' }],

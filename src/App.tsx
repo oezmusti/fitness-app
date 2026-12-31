@@ -31,6 +31,7 @@ import { RestTimer } from './pages/training/RestTimer';
 import { TodayOnlyPage } from './pages/training/TodayOnlyPage';
 import { TrainingPage } from './pages/training/TrainingPage';
 import { UnitPage } from './pages/training/UnitPage';
+import { WorkoutFinishedPage } from './pages/training/WorkoutFinishedPage';
 import { WorkoutPage } from './pages/training/WorkoutPage';
 import { WorkoutSummaryPage } from './pages/training/WorkoutSummaryPage';
 import { useMealSheet } from './stores/mealSheet';
@@ -48,6 +49,7 @@ const PAGES: { [Page in PageName]: ComponentType<{ view: ViewOf<Page> }> } = {
   exercise: ExercisePage,
   exercisePicker: ExercisePickerPage,
   workout: WorkoutPage,
+  workoutFinished: WorkoutFinishedPage,
   workoutSummary: WorkoutSummaryPage,
   foodDiary: FoodDiaryPage,
   addFood: AddFoodPage,

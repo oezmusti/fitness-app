@@ -80,6 +80,9 @@ export interface PerformedSet {
 /** Abschnitt einer Kardio-Übung, zum Beispiel 20 Minuten mit 10 km/h */
 export type PerformedInterval = Partial<Record<CardioField, number>> & { minutes: number };
 
+/** Eigene Bewertung nach dem Training */
+export type Rating = 'bad' | 'ok' | 'good';
+
 export interface PerformedExercise {
   name: string;
   /** Nur Arbeitssätze. Alle Auswertungen rechnen damit. Bei Kardio leer. */
@@ -88,6 +91,7 @@ export interface PerformedExercise {
   warmUpSets?: PerformedSet[];
   /** Nur bei Kardio */
   intervals?: PerformedInterval[];
+  rating?: Rating;
 }
 
 export interface Workout {
@@ -96,6 +100,7 @@ export interface Workout {
   unit: string;
   exercises: PerformedExercise[];
   durationMinutes?: number;
+  rating?: Rating;
 }
 
 /** Satz im laufenden Training. Eingaben bleiben Text, bis das Training beendet ist. */
