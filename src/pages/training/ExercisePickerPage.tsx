@@ -3,6 +3,7 @@ import { CheckMark } from '../../components/CheckMark';
 import { ExerciseRow, MuscleSummary } from '../../components/exerciseRows';
 import { PageHeader } from '../../components/layout';
 import { MuscleFigure } from '../../components/MuscleFigure';
+import { isCardio } from '../../domain/cardio';
 import { findExercise, planExercise } from '../../domain/exercises';
 import { createCurrentExercise, createCurrentSets, findPlan } from '../../domain/training';
 import { getData, updateData, useAppData } from '../../stores/appData';
@@ -37,7 +38,14 @@ function swapExercise(exerciseIndex: number, newName: string) {
   const { workouts } = getData();
   updateData(data => {
     const exercise = data.currentWorkout?.exercises[exerciseIndex];
-    if (!exercise) return;
+    if (!data.currentWorkout || !exercise) return;
+    // Kardio hat andere Felder als Kraft. Nur zwischen zwei Kardio-Übungen bleibt das Ziel gleich.
+    if (isCardio(newName) || exercise.intervals) {
+      const planned = planExercise(newName);
+      if (isCardio(newName) && exercise.intervals) planned.reps = exercise.targetReps;
+      data.currentWorkout.exercises[exerciseIndex] = createCurrentExercise(workouts, planned);
+      return;
+    }
     exercise.name = newName;
     const warmUpCount = exercise.sets.filter(set => set.isWarmUp).length;
     const count = exercise.sets.length - warmUpCount;

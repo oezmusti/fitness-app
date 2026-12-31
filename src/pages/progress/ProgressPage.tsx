@@ -2,7 +2,8 @@ import { LinkRow } from '../../components/buttons';
 import { PageHeader, SectionTitle } from '../../components/layout';
 import { LineChart } from '../../components/LineChart';
 import { Change } from '../../components/numbers';
-import { getExerciseHistory, getStrengthUnit } from '../../domain/training';
+import { isCardio } from '../../domain/cardio';
+import { getExerciseHistory, getHistoryUnit } from '../../domain/training';
 import { useAppData } from '../../stores/appData';
 import { goTo, updateView, type ViewOf } from '../../stores/navigation';
 import { formatDate } from '../../utils/dates';
@@ -11,15 +12,15 @@ import { WeightChart } from './WeightChart';
 
 const DEFAULT_EXERCISE = 'Bankdrücken';
 
-/** Kraftverlauf einer Übung zum Auswählen */
-function StrengthChart({ exerciseName }: { exerciseName: string | undefined }) {
+/** Verlauf einer Übung zum Auswählen: Kraftwert oder Kardio-Minuten */
+function ExerciseChart({ exerciseName }: { exerciseName: string | undefined }) {
   const { workouts } = useAppData();
   const trainedNames = workouts.flatMap(workout => workout.exercises.map(exercise => exercise.name));
   const options = [...new Set(trainedNames)].sort();
   const selectedName =
     [exerciseName, DEFAULT_EXERCISE].find(name => name && options.includes(name)) ?? options[0];
   if (!selectedName) {
-    return <p className="muted">Nach deinem ersten Training siehst du hier deine Kraftwerte.</p>;
+    return <p className="muted">Nach deinem ersten Training siehst du hier deinen Verlauf.</p>;
   }
 
   const history = getExerciseHistory(workouts, selectedName);
@@ -36,8 +37,8 @@ function StrengthChart({ exerciseName }: { exerciseName: string | undefined }) {
           <option key={name}>{name}</option>
         ))}
       </select>
-      <LineChart key={selectedName} points={history} unit={getStrengthUnit(selectedName)} />
-      {first && last && history.length > 1 && (
+      <LineChart key={selectedName} points={history} unit={getHistoryUnit(selectedName)} />
+      {first && last && history.length > 1 && !isCardio(selectedName) && (
         <p className="note">
           Seit {formatDate(first.date)}: <Change value={(last.value / first.value - 1) * 100} unit="%" />
         </p>
@@ -55,9 +56,9 @@ export function ProgressPage({ view }: { view: ViewOf<'progress'> }) {
         <LinkRow title="Monatsanalyse" onClick={() => goTo({ page: 'monthlyReport' })} />
         <LinkRow title="Profil und Gewicht" onClick={() => goTo({ page: 'profile' })} />
       </div>
-      <SectionTitle title="Kraft" />
+      <SectionTitle title="Kraft und Kardio" />
       <div className="panel">
-        <StrengthChart exerciseName={view.exerciseName} />
+        <ExerciseChart exerciseName={view.exerciseName} />
       </div>
       <SectionTitle title="Gewicht" />
       <WeightChart weights={weights} />

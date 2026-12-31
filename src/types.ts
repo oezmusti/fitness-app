@@ -29,6 +29,9 @@ export type Muscle =
 
 export type Equipment = 'machine' | 'cable' | 'free';
 
+/** Was sich bei Kardio eintragen lässt: Dauer, Strecke (km), Tempo (km/h), Steigung (%) und Gerätestufe */
+export type CardioField = 'minutes' | 'distance' | 'speed' | 'incline' | 'level';
+
 export interface Exercise {
   name: string;
   slot: string;
@@ -39,6 +42,8 @@ export interface Exercise {
   hint: string;
   image: string;
   showsSimilarExercise?: boolean;
+  /** Nur bei Kardio: die Eingabefelder, zuerst immer die Dauer */
+  cardioFields?: CardioField[];
 }
 
 export interface UnitTemplate {
@@ -50,7 +55,7 @@ export interface UnitTemplate {
 export interface PlannedExercise {
   name: string;
   sets: number;
-  /** Zielbereich, zum Beispiel '8–12' */
+  /** Zielbereich, zum Beispiel '8–12'. Bei Kardio die Minuten, zum Beispiel '20' */
   reps: string;
   /** Anzahl der Aufwärmsätze, zusätzlich zu sets */
   warmUpSets?: number;
@@ -72,12 +77,17 @@ export interface PerformedSet {
   reps: number;
 }
 
+/** Abschnitt einer Kardio-Übung, zum Beispiel 20 Minuten mit 10 km/h */
+export type PerformedInterval = Partial<Record<CardioField, number>> & { minutes: number };
+
 export interface PerformedExercise {
   name: string;
-  /** Nur Arbeitssätze. Alle Auswertungen rechnen damit. */
+  /** Nur Arbeitssätze. Alle Auswertungen rechnen damit. Bei Kardio leer. */
   sets: PerformedSet[];
   /** Aufwärmsätze stehen getrennt, damit sie in keine Auswertung kommen. */
   warmUpSets?: PerformedSet[];
+  /** Nur bei Kardio */
+  intervals?: PerformedInterval[];
 }
 
 export interface Workout {
@@ -96,10 +106,15 @@ export interface CurrentSet {
   isWarmUp?: boolean;
 }
 
+/** Kardio-Abschnitt im laufenden Training */
+export type CurrentInterval = Partial<Record<CardioField, number | string>> & { isDone: boolean };
+
 export interface CurrentExercise {
   name: string;
   targetReps: string;
   sets: CurrentSet[];
+  /** Nur bei Kardio, sets ist dann leer */
+  intervals?: CurrentInterval[];
 }
 
 /** Laufende Pause, endsAt ist die Uhrzeit in Millisekunden */

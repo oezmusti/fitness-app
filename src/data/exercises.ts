@@ -6,6 +6,7 @@ import type { Exercise, UnitTemplate } from '../types';
  * - slot: Übungen mit gleichem Platz sind füreinander ein passender Ersatz
  * - muscles: 1 = direkt trainiert, 0.5 = unterstützt. Der erste Muskel bestimmt die Gruppe in der Liste.
  * - image: braucht in public/img die Dateien NAME-1.png, NAME-2.png und NAME-t.png (kleines Bild)
+ * - cardioFields: nur bei Kardio, höchstens drei Felder. Alle Felder stehen in domain/cardio.ts.
  */
 export const exercises: Exercise[] = [
   {
@@ -1594,6 +1595,169 @@ export const exercises: Exercise[] = [
     hint: 'Arme bleiben fast gestreckt.',
     image: 'cable-woodchop',
   },
+  {
+    name: 'Laufband',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      'Beine vorn': 1,
+      'Beine hinten': 1,
+      Waden: 0.5,
+      Po: 0.5,
+    },
+    instructions:
+      'Clip der Notbremse befestigen und langsam starten. Tempo erhöhen, bis du gleichmäßig läufst.',
+    hint: 'Nicht an den Griffen festhalten. 1 % Steigung kommt dem Laufen im Freien nahe.',
+    image: 'running',
+    cardioFields: ['minutes', 'speed', 'incline'],
+  },
+  {
+    name: 'Gehen mit Steigung',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      Po: 1,
+      'Beine hinten': 0.5,
+      'Beine vorn': 0.5,
+      Waden: 0.5,
+    },
+    instructions: 'Auf dem Laufband die Steigung einstellen und zügig gehen, ganze Fußsohle aufsetzen.',
+    hint: 'Festhalten macht es deutlich leichter. Lieber weniger Steigung und Hände frei.',
+    image: 'treadmill-incline-walk',
+    cardioFields: ['minutes', 'speed', 'incline'],
+  },
+  {
+    name: 'Fahrrad',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      'Beine vorn': 1,
+      Po: 0.5,
+      'Beine hinten': 0.5,
+      Waden: 0.5,
+    },
+    instructions: 'Sattel etwa auf Hüfthöhe stellen. Gleichmäßig treten, Widerstand nach Bedarf erhöhen.',
+    hint: 'Unten bleibt das Knie leicht gebeugt.',
+    image: 'cycling',
+    cardioFields: ['minutes', 'distance', 'level'],
+  },
+  {
+    name: 'Air Bike',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      'Beine vorn': 1,
+      'Vordere Schulter': 0.5,
+      Rücken: 0.5,
+      'Beine hinten': 0.5,
+    },
+    instructions:
+      'Gleichzeitig treten und die Griffe vor- und zurückbewegen. Je schneller, desto höher der Widerstand.',
+    hint: 'Rücken gerade halten, Arme und Beine arbeiten zusammen.',
+    image: 'assault-bike',
+    cardioFields: ['minutes', 'distance'],
+  },
+  {
+    name: 'Stairmaster',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      Po: 1,
+      'Beine vorn': 1,
+      Waden: 0.5,
+      'Beine hinten': 0.5,
+    },
+    instructions: 'Aufrecht auf die Stufen stellen und gleichmäßig steigen. Ganzen Fuß aufsetzen.',
+    hint: 'Nicht auf den Griffen abstützen.',
+    image: 'stair-climber',
+    cardioFields: ['minutes', 'level'],
+  },
+  {
+    name: 'Crosstrainer',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      'Beine vorn': 1,
+      Po: 0.5,
+      'Beine hinten': 0.5,
+      Rücken: 0.5,
+    },
+    instructions: 'Füße ganz aufsetzen, Beine und Arme gleichmäßig im Wechsel bewegen.',
+    hint: 'Aufrecht bleiben und die Fersen möglichst nicht abheben.',
+    image: 'elliptical',
+    cardioFields: ['minutes', 'distance', 'level'],
+  },
+  {
+    name: 'Rudergerät',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      Rücken: 1,
+      'Beine vorn': 0.5,
+      'Beine hinten': 0.5,
+      Bizeps: 0.5,
+    },
+    instructions:
+      'Erst mit den Beinen abdrücken, dann leicht zurücklehnen und den Griff zum Bauch ziehen. In umgekehrter Reihenfolge zurück.',
+    hint: 'Die Kraft kommt vor allem aus den Beinen. Rücken gerade halten.',
+    image: 'rowing',
+    cardioFields: ['minutes', 'distance', 'level'],
+  },
+  {
+    name: 'SkiErg',
+    slot: 'Kardio',
+    location: 'gym',
+    equipment: 'machine',
+    muscles: {
+      Rücken: 1,
+      Trizeps: 0.5,
+      Bauch: 0.5,
+    },
+    instructions:
+      'Griffe über dem Kopf fassen, mit Bauch und Armen nach unten ziehen, dabei leicht in die Knie gehen.',
+    hint: 'Aus der Hüfte beugen, der Rücken bleibt gerade.',
+    image: 'skierg',
+    cardioFields: ['minutes', 'distance', 'level'],
+  },
+  {
+    name: 'Seilspringen',
+    slot: 'Kardio',
+    location: 'both',
+    equipment: 'free',
+    muscles: {
+      Waden: 1,
+      'Beine vorn': 0.5,
+      Unterarme: 0.5,
+    },
+    instructions: 'Seil aus den Handgelenken drehen und mit beiden Füßen flach abspringen.',
+    hint: 'Weich auf dem Vorfuß landen, Ellbogen nah am Körper.',
+    image: 'jump-rope',
+    cardioFields: ['minutes'],
+  },
+  {
+    name: 'Laufen im Freien',
+    slot: 'Kardio',
+    location: 'both',
+    equipment: 'free',
+    muscles: {
+      'Beine vorn': 1,
+      'Beine hinten': 1,
+      Waden: 0.5,
+      Po: 0.5,
+    },
+    instructions: 'Locker loslaufen und ein Tempo wählen, das du über die ganze Strecke halten kannst.',
+    hint: 'Lieber kurze, schnelle Schritte als lange.',
+    image: 'running',
+    showsSimilarExercise: true,
+    cardioFields: ['minutes', 'distance'],
+  },
 ];
 
 /** Vorlagen für Einheiten. Für jeden Platz wird eine passende Übung eingesetzt. */
@@ -1743,6 +1907,14 @@ export const unitTemplates: Record<string, UnitTemplate[]> = {
       slot: 'Seitliche Schulter',
       sets: 3,
       reps: '12–20',
+    },
+  ],
+  // Bei Kardio sind reps die Minuten
+  Kardio: [
+    {
+      slot: 'Kardio',
+      sets: 1,
+      reps: '20',
     },
   ],
 };

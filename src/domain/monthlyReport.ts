@@ -7,10 +7,11 @@ import { getStrength } from './training';
 export const getEntriesOfMonth = <Entry extends { date: IsoDate }>(entries: Entry[], month: IsoMonth) =>
   entries.filter(entry => entry.date.startsWith(month));
 
-/** Bester Kraftwert je Übung */
+/** Bester Kraftwert je Übung, ohne Kardio */
 function getBestStrengths(workouts: Workout[]): Map<string, number> {
   const bestStrengths = new Map<string, number>();
   for (const { name, sets } of workouts.flatMap(workout => workout.exercises)) {
+    if (!sets.length) continue;
     bestStrengths.set(name, Math.max(bestStrengths.get(name) ?? 0, getStrength(sets)));
   }
   return bestStrengths;
@@ -40,6 +41,7 @@ export function getAverageNutrition(foodLog: FoodLogEntry[], month: IsoMonth, to
 export function getSetsPerMuscle(workouts: Workout[]) {
   const setsPerMuscle = new Map<Muscle, number>();
   for (const { name, sets } of workouts.flatMap(workout => workout.exercises)) {
+    if (!sets.length) continue;
     for (const [muscle, load] of getMuscleLoads(name)) {
       setsPerMuscle.set(muscle, (setsPerMuscle.get(muscle) ?? 0) + load * sets.length);
     }

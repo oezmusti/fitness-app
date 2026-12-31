@@ -2,17 +2,19 @@ import type { ReactNode } from 'react';
 import { SectionTitle } from '../../components/layout';
 import { Chips, type Option } from '../../components/OptionButtons';
 import { exercises } from '../../data/exercises';
+import { isCardio } from '../../domain/cardio';
 import { getMainMuscle, MUSCLE_GROUPS, type MuscleGroup } from '../../domain/exercises';
 import { matchesSearch, toSearchWords } from '../../domain/foodSearch';
 import type { ExerciseFilterState } from '../../stores/navigation';
 import type { Exercise, Muscle } from '../../types';
 
-type MuscleGroupFilter = MuscleGroup | 'all';
+type MuscleGroupFilter = NonNullable<ExerciseFilterState['muscleGroup']> | 'all';
 type EquipmentFilter = NonNullable<ExerciseFilterState['equipment']> | 'all';
 
 const MUSCLE_GROUP_OPTIONS: Option<MuscleGroupFilter>[] = [
   { value: 'all', label: 'Alle' },
   ...(Object.keys(MUSCLE_GROUPS) as MuscleGroup[]).map(group => ({ value: group, label: group })),
+  { value: 'Kardio', label: 'Kardio' },
 ];
 
 const EQUIPMENT_OPTIONS: Option<EquipmentFilter>[] = [
@@ -23,7 +25,18 @@ const EQUIPMENT_OPTIONS: Option<EquipmentFilter>[] = [
   { value: 'home', label: 'Zuhause' },
 ];
 
-const ALL_MUSCLES: Muscle[] = Object.values(MUSCLE_GROUPS).flat();
+type SectionName = Muscle | 'Kardio';
+
+const ALL_SECTIONS: SectionName[] = [...Object.values(MUSCLE_GROUPS).flat(), 'Kardio'];
+
+/** Überschrift, unter der eine Übung steht: ihr wichtigster Muskel oder „Kardio“ */
+const getSection = (exercise: Exercise): SectionName =>
+  isCardio(exercise.name) ? 'Kardio' : getMainMuscle(exercise);
+
+function getSectionsOfGroup(group: ExerciseFilterState['muscleGroup']): SectionName[] {
+  if (!group) return ALL_SECTIONS;
+  return group === 'Kardio' ? ['Kardio'] : MUSCLE_GROUPS[group];
+}
 
 function matchesEquipment(exercise: Exercise, equipment: ExerciseFilterState['equipment']) {
   if (!equipment) return true;
@@ -32,12 +45,15 @@ function matchesEquipment(exercise: Exercise, equipment: ExerciseFilterState['eq
 
 function filterExercises({ search = '', muscleGroup, equipment }: ExerciseFilterState) {
   const searchWords = toSearchWords(search);
-  const muscles: Muscle[] = muscleGroup ? MUSCLE_GROUPS[muscleGroup] : ALL_MUSCLES;
+  const sections = getSectionsOfGroup(muscleGroup);
   return exercises.filter(
     exercise =>
       matchesEquipment(exercise, equipment) &&
-      muscles.includes(getMainMuscle(exercise)) &&
-      matchesSearch(searchWords, `${exercise.name} ${Object.keys(exercise.muscles).join(' ')}`),
+      sections.includes(getSection(exercise)) &&
+      matchesSearch(
+        searchWords,
+        [exercise.name, getSection(exercise), ...Object.keys(exercise.muscles)].join(' '),
+      ),
   );
 }
 
@@ -65,7 +81,7 @@ interface ExerciseBrowserProps {
   replacedExercise?: Exercise;
 }
 
-/** Alle Übungen nach Muskeln gruppiert, mit Suche und Filtern */
+/** Alle Übungen nach Muskeln gruppiert, Kardio am Ende, mit Suche und Filtern */
 export function ExerciseBrowser({
   filter,
   onFilterChange,
@@ -102,11 +118,11 @@ export function ExerciseBrowser({
           exercises={foundExercises.filter(isReplacement)}
           renderExercise={renderExercise}
         />
-        {ALL_MUSCLES.map(muscle => (
+        {ALL_SECTIONS.map(section => (
           <ExerciseGroup
-            key={muscle}
-            title={muscle}
-            exercises={otherExercises.filter(exercise => getMainMuscle(exercise) === muscle)}
+            key={section}
+            title={section}
+            exercises={otherExercises.filter(exercise => getSection(exercise) === section)}
             renderExercise={renderExercise}
           />
         ))}

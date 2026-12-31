@@ -14,7 +14,7 @@ import { closeMealSheet } from './mealSheet';
 
 export interface ExerciseFilterState {
   search?: string;
-  muscleGroup?: MuscleGroup;
+  muscleGroup?: MuscleGroup | 'Kardio';
   equipment?: Equipment | 'home';
 }
 

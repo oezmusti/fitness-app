@@ -3,7 +3,7 @@ import { PageHeader, SectionTitle } from '../../components/layout';
 import { LineChart } from '../../components/LineChart';
 import { MuscleFigure } from '../../components/MuscleFigure';
 import { findExercise } from '../../domain/exercises';
-import { getExerciseHistory, getStrengthUnit } from '../../domain/training';
+import { getExerciseHistory, getHistoryUnit } from '../../domain/training';
 import { useAppData } from '../../stores/appData';
 import type { ViewOf } from '../../stores/navigation';
 
@@ -21,7 +21,7 @@ export function ExercisePage({ view: { exerciseName } }: { view: ViewOf<'exercis
       <MuscleFigure exerciseNames={[exerciseName]} />
       <SectionTitle title="Verlauf" />
       <div className="panel">
-        <LineChart points={getExerciseHistory(workouts, exerciseName)} unit={getStrengthUnit(exerciseName)} />
+        <LineChart points={getExerciseHistory(workouts, exerciseName)} unit={getHistoryUnit(exerciseName)} />
       </div>
       {exercise && (
         <>

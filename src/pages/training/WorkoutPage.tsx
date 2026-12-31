@@ -10,10 +10,11 @@ import { showToast } from '../../stores/toast';
 import type { Workout } from '../../types';
 import { today } from '../../utils/dates';
 import { createId, moveEntry, pluralize } from '../../utils/format';
+import { CardioSection } from './CardioSection';
 import { ExerciseSection } from './ExerciseSection';
 import { WorkoutDuration } from './WorkoutDuration';
 
-/** Speichert das Training. Es zählen nur abgehakte Sätze mit Wiederholungen. */
+/** Speichert das Training. Es zählen nur abgehakte Sätze mit Wiederholungen und Kardio-Abschnitte mit Minuten. */
 function finishWorkout() {
   const { currentWorkout } = getData();
   if (!currentWorkout) return;
@@ -53,7 +54,7 @@ function DiscardSection() {
   }
   return (
     <>
-      <p className="spaced">Training wirklich verwerfen? Die eingetragenen Sätze gehen verloren.</p>
+      <p className="spaced">Training wirklich verwerfen? Deine Eingaben gehen verloren.</p>
       <div className="split-row">
         <TextButton onClick={() => setIsAsking(false)}>Weitermachen</TextButton>
         <TextButton className="danger" onClick={discardWorkout}>
@@ -80,7 +81,7 @@ export function WorkoutPage() {
   const { unit, startedAt, exercises } = currentWorkout;
   const askToFinish = () => {
     if (!getPerformedExercises(exercises).length) {
-      return showToast('Hak zuerst mindestens einen Arbeitssatz ab.');
+      return showToast('Hak zuerst mindestens einen Arbeitssatz oder Kardio-Abschnitt ab.');
     }
     setIsAskingToFinish(true);
   };
@@ -108,9 +109,10 @@ export function WorkoutPage() {
       {isReordering ? (
         <ReorderList exerciseNames={exercises.map(exercise => exercise.name)} onMove={moveExercise} />
       ) : (
-        exercises.map((exercise, index) => (
-          <ExerciseSection key={index} exercise={exercise} exerciseIndex={index} />
-        ))
+        exercises.map((exercise, index) => {
+          const Section = exercise.intervals ? CardioSection : ExerciseSection;
+          return <Section key={index} exercise={exercise} exerciseIndex={index} />;
+        })
       )}
       <div className="list spaced">
         <LinkRow
@@ -124,7 +126,7 @@ export function WorkoutPage() {
       <DiscardSection />
       <Sheet label="Training beenden" isOpen={isAskingToFinish} onClose={closeFinishSheet}>
         <h2>Training wirklich beenden?</h2>
-        <p className="muted">Gespeichert werden nur abgehakte Sätze.</p>
+        <p className="muted">Gespeichert wird nur, was du abgehakt hast.</p>
         <div className="split-row">
           <TextButton onClick={closeFinishSheet}>Weitermachen</TextButton>
           <Button onClick={finishWorkout}>Beenden</Button>

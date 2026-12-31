@@ -3,7 +3,8 @@
 Web-App für Training und Ernährung. Läuft auf dem iPhone vom Home-Bildschirm, auch ohne Internet.
 
 - Trainingspläne, Sätze mit Kilo und Wiederholungen, Vergleich und Monatsanalyse
-- 119 Übungen mit Bildern, Anleitung und Muskelfigur
+- Kardio mit Dauer, Tempo, Steigung, Strecke oder Stufe, auch in mehreren Abschnitten
+- 129 Übungen mit Bildern, Anleitung und Muskelfigur
 - 56 Rezepte zum Kochen, tägliche Essensideen, Tagebuch mit Kalorien und Protein
 - Kalorien- und Proteinbedarf nach Mifflin-St. Jeor, Ziel wählbar
 - Barcode-Scan über Open Food Facts

@@ -4,7 +4,7 @@ import { ExerciseRow } from '../../components/exerciseRows';
 import { Icon } from '../../components/Icon';
 import { PageHeader, SectionTitle } from '../../components/layout';
 import { getEntriesOfMonth } from '../../domain/monthlyReport';
-import { countSets, formatSets } from '../../domain/training';
+import { formatPerformance, formatSets, formatVolume } from '../../domain/training';
 import { useAppData } from '../../stores/appData';
 import { goTo, updateView, type ViewOf } from '../../stores/navigation';
 import type { IsoDate, IsoMonth, Workout } from '../../types';
@@ -36,9 +36,7 @@ const WorkoutRow = ({ workout }: { workout: Workout }) => (
   >
     <div>
       <b>{workout.unit}</b>
-      <span className="muted number">
-        {pluralize(workout.exercises.length, 'Übung', 'Übungen')} · {countSets(workout.exercises)} Sätze
-      </span>
+      <span className="muted number">{formatVolume(workout.exercises)}</span>
     </div>
     <span className="muted">
       {formatDate(workout.date, { weekday: 'short', day: 'numeric', month: 'short' })}
@@ -119,10 +117,12 @@ const DaySection = ({ date, workouts, onClose }: DaySectionProps) => (
     {workouts.map(workout => (
       <div className="list" key={workout.id}>
         <WorkoutRow workout={workout} />
-        {workout.exercises.map(({ name, sets, warmUpSets }, index) => (
-          <ExerciseRow key={index} name={name}>
-            <span className="muted number">{formatSets(sets)}</span>
-            {warmUpSets && <span className="muted number">Aufwärmen {formatSets(warmUpSets)}</span>}
+        {workout.exercises.map((exercise, index) => (
+          <ExerciseRow key={index} name={exercise.name}>
+            <span className="muted number">{formatPerformance(exercise)}</span>
+            {exercise.warmUpSets && (
+              <span className="muted number">Aufwärmen {formatSets(exercise.warmUpSets)}</span>
+            )}
           </ExerciseRow>
         ))}
       </div>

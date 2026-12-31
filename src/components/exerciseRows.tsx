@@ -1,7 +1,7 @@
 /* Übungen in Listen */
 import type { ReactNode } from 'react';
 import { getMuscleLoads, SUPPORTING, TRAINED_DIRECTLY } from '../domain/exercises';
-import { formatSets, getLastSets } from '../domain/training';
+import { formatPerformance, formatTarget, getLastPerformance } from '../domain/training';
 import { useAppData } from '../stores/appData';
 import { goTo } from '../stores/navigation';
 import type { PlannedExercise } from '../types';
@@ -47,26 +47,25 @@ export const ExerciseRow = ({ name, children, right, isSelected, onClick }: Exer
   </button>
 );
 
-/** Übungen einer Einheit mit Sätzen, Wiederholungen und letzten Werten */
+/** Übungen einer Einheit mit Ziel und letzten Werten */
 export function PlannedExerciseList({ exercises }: { exercises: PlannedExercise[] }) {
   const { workouts } = useAppData();
   return (
     <div className="list">
-      {exercises.map(({ name, sets, reps, warmUpSets }, index) => {
-        const lastSets = getLastSets(workouts, name);
+      {exercises.map((exercise, index) => {
+        const { name, warmUpSets } = exercise;
+        const lastPerformance = getLastPerformance(workouts, name);
         return (
           <ExerciseRow
             key={index}
             name={name}
-            right={
-              <span className="muted number">
-                {sets} × {reps}
-              </span>
-            }
+            right={<span className="muted number">{formatTarget(exercise)}</span>}
           >
             <MuscleSummary exerciseName={name} />
             {warmUpSets && <span className="warm-up">Mit Aufwärmsatz</span>}
-            {lastSets && <span className="muted number">Zuletzt {formatSets(lastSets)}</span>}
+            {lastPerformance && (
+              <span className="muted number">Zuletzt {formatPerformance(lastPerformance)}</span>
+            )}
           </ExerciseRow>
         );
       })}

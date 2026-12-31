@@ -8,13 +8,14 @@ import { PageHeader, SectionTitle } from '../../components/layout';
 import { MuscleFigure } from '../../components/MuscleFigure';
 import { ReorderList } from '../../components/ReorderList';
 import { unitTemplates } from '../../data/exercises';
+import { isCardio } from '../../domain/cardio';
 import { createUnit } from '../../domain/exercises';
-import { findPlan } from '../../domain/training';
+import { findPlan, formatTarget } from '../../domain/training';
 import { updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
 import { goTo, resetTo, type ViewOf } from '../../stores/navigation';
 import type { AppData, PlannedExercise, TrainingPlan, TrainingUnit } from '../../types';
 import { classNames } from '../../utils/dom';
-import { getUniqueName, moveEntry } from '../../utils/format';
+import { getUniqueName, moveEntry, parseNumber } from '../../utils/format';
 import { activatePlan } from './activatePlan';
 import { exportPlan } from './sharePlan';
 
@@ -30,35 +31,47 @@ function deletePlan(planId: string) {
   });
 }
 
+/** Um so viele Minuten ändern Plus und Minus das Ziel bei Kardio. */
+const MINUTES_STEP = 5;
+
 interface ExerciseEditorProps {
   exercise: PlannedExercise;
-  onChangeSets: (change: number) => void;
+  /** 1 für mehr, -1 für weniger. Ändert die Sätze, bei Kardio die Minuten. */
+  onChangeAmount: (change: 1 | -1) => void;
   onToggleWarmUp: () => void;
   onRemove: () => void;
 }
 
-const ExerciseEditor = ({ exercise, onChangeSets, onToggleWarmUp, onRemove }: ExerciseEditorProps) => (
+const ExerciseEditor = ({ exercise, onChangeAmount, onToggleWarmUp, onRemove }: ExerciseEditorProps) => (
   <div className="row">
     <ExerciseThumbnail name={exercise.name} />
     <div>
       <b>{exercise.name}</b>
-      <span className="muted number">
-        {exercise.sets} × {exercise.reps}
-      </span>
+      <span className="muted number">{formatTarget(exercise)}</span>
       <MuscleSummary exerciseName={exercise.name} />
-      <button
-        type="button"
-        className={classNames('warm-up-toggle', Boolean(exercise.warmUpSets) && 'active')}
-        aria-pressed={Boolean(exercise.warmUpSets)}
-        aria-label={`Aufwärmsatz für ${exercise.name}`}
-        onClick={onToggleWarmUp}
-      >
-        <Icon name={exercise.warmUpSets ? 'check' : 'plus'} />
-        Aufwärmsatz
-      </button>
+      {!isCardio(exercise.name) && (
+        <button
+          type="button"
+          className={classNames('warm-up-toggle', Boolean(exercise.warmUpSets) && 'active')}
+          aria-pressed={Boolean(exercise.warmUpSets)}
+          aria-label={`Aufwärmsatz für ${exercise.name}`}
+          onClick={onToggleWarmUp}
+        >
+          <Icon name={exercise.warmUpSets ? 'check' : 'plus'} />
+          Aufwärmsatz
+        </button>
+      )}
     </div>
-    <IconButton icon="minus" label="Ein Satz weniger" onClick={() => onChangeSets(-1)} />
-    <IconButton icon="plus" label="Ein Satz mehr" onClick={() => onChangeSets(1)} />
+    <IconButton
+      icon="minus"
+      label={isCardio(exercise.name) ? `${MINUTES_STEP} Minuten weniger` : 'Ein Satz weniger'}
+      onClick={() => onChangeAmount(-1)}
+    />
+    <IconButton
+      icon="plus"
+      label={isCardio(exercise.name) ? `${MINUTES_STEP} Minuten mehr` : 'Ein Satz mehr'}
+      onClick={() => onChangeAmount(1)}
+    />
     <IconButton icon="close" label={`${exercise.name} entfernen`} isQuiet onClick={onRemove} />
   </div>
 );
@@ -73,10 +86,16 @@ function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
   const [isReordering, setIsReordering] = useState(false);
   const getUnits = (data: AppData) => findPlan(data, planId)?.units ?? [];
 
-  const changeSets = (exerciseIndex: number, change: number) =>
+  const changeAmount = (exerciseIndex: number, change: 1 | -1) =>
     updateData(data => {
       const exercise = getUnits(data)[unitIndex]?.exercises[exerciseIndex];
-      if (exercise) exercise.sets = Math.max(1, exercise.sets + change);
+      if (!exercise) return;
+      if (isCardio(exercise.name)) {
+        const minutes = parseNumber(exercise.reps) + change * MINUTES_STEP;
+        exercise.reps = String(Math.max(MINUTES_STEP, minutes));
+      } else {
+        exercise.sets = Math.max(1, exercise.sets + change);
+      }
     });
   const toggleWarmUp = (exerciseIndex: number) =>
     updateData(data => {
@@ -122,7 +141,7 @@ function UnitEditor({ planId, unit, unitIndex }: UnitEditorProps) {
                 <ExerciseEditor
                   key={index}
                   exercise={exercise}
-                  onChangeSets={change => changeSets(index, change)}
+                  onChangeAmount={change => changeAmount(index, change)}
                   onToggleWarmUp={() => toggleWarmUp(index)}
                   onRemove={() => removeExercise(index)}
                 />

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { IconButton, TextButton } from '../../components/buttons';
-import { ExerciseThumbnail } from '../../components/ExerciseImage';
+import { TextButton } from '../../components/buttons';
 import { Icon } from '../../components/Icon';
 import { createRest, getRestSeconds } from '../../domain/rest';
 import {
@@ -10,11 +9,11 @@ import {
   shouldIncreaseWeight,
 } from '../../domain/training';
 import { updateData, updateDataWithUndo, useAppData } from '../../stores/appData';
-import { goTo } from '../../stores/navigation';
 import { showToast } from '../../stores/toast';
 import type { CurrentExercise, CurrentSet, PerformedSet } from '../../types';
 import { classNames } from '../../utils/dom';
 import { formatNumber, parseNumber } from '../../utils/format';
+import { WorkoutExerciseHeader } from './WorkoutExerciseHeader';
 
 function formatLastSet(lastSet: PerformedSet | undefined) {
   if (!lastSet) return '–';
@@ -139,35 +138,17 @@ export function ExerciseSection({ exercise, exerciseIndex }: ExerciseSectionProp
 
   return (
     <section className="workout-exercise">
-      <div className="row">
-        <button
-          type="button"
-          className="thumbnail-button"
-          aria-label={`Anleitung für ${name}`}
-          onClick={() => goTo({ page: 'exercise', exerciseName: name })}
-        >
-          <ExerciseThumbnail name={name} />
-        </button>
-        <div>
-          <b>{name}</b>
-          <span className="muted">
-            Ziel {targetReps} Wdh.
-            {shouldIncreaseWeight(targetReps, lastSets) && (
-              <>
-                {' '}
-                · <span className="positive">mehr Gewicht probieren</span>
-              </>
-            )}
-          </span>
-        </div>
-        <IconButton
-          icon="swap"
-          label={`${name} tauschen`}
-          onClick={() =>
-            goTo({ page: 'exercisePicker', purpose: { type: 'swap', exerciseIndex }, selectedNames: [] })
-          }
-        />
-      </div>
+      <WorkoutExerciseHeader name={name} exerciseIndex={exerciseIndex}>
+        <span className="muted">
+          Ziel {targetReps} Wdh.
+          {shouldIncreaseWeight(targetReps, lastSets) && (
+            <>
+              {' '}
+              · <span className="positive">mehr Gewicht probieren</span>
+            </>
+          )}
+        </span>
+      </WorkoutExerciseHeader>
       <div className="set muted" aria-hidden="true">
         <span>Satz</span>
         <span>Zuletzt</span>
