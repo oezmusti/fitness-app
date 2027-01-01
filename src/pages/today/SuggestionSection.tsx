@@ -8,7 +8,20 @@ import { updateData, useAppData } from '../../stores/appData';
 import { goTo } from '../../stores/navigation';
 import type { Meal } from '../../types';
 import { today } from '../../utils/dates';
-import { formatNumber } from '../../utils/format';
+import { formatNumber, toPercent } from '../../utils/format';
+import { ProgressBar } from '../../components/numbers';
+
+function MacroRow({ label, eaten, goal }: { label: string; eaten: number; goal: number }) {
+  return (
+    <div>
+      <span>{label}</span>
+      <span className="muted number">
+        {formatNumber(eaten, 0)} / {formatNumber(goal, 0)} g
+      </span>
+      <ProgressBar percent={toPercent(eaten, goal)} />
+    </div>
+  );
+}
 
 /** Ohne Mahlzeit werden alle Vorschläge neu gewürfelt. */
 const rollSuggestion = (meal?: Meal) =>
@@ -36,6 +49,10 @@ export function SuggestionSection() {
         <IconButton icon="dice" label="Alle drei neu würfeln" onClick={() => rollSuggestion()} />
       </SectionTitle>
       <div className="list">
+        <div className="sugestion-nutrition">
+          <MacroRow label="Kalorien" eaten={sum.kcal} goal={data.dailyGoal.kcal} />
+          <MacroRow label="Protein" eaten={sum.protein} goal={data.dailyGoal.protein} />
+        </div>
         {suggestions.map(({ meal, recipe }) => (
           <div className="row" key={meal}>
             <button type="button" onClick={() => goTo({ page: 'recipe', recipeId: recipe.id })}>
@@ -59,10 +76,6 @@ export function SuggestionSection() {
           </div>
         ))}
       </div>
-      <p className="note">
-        Zusammen {formatNumber(sum.kcal, 0)} kcal und {formatNumber(sum.protein, 0)} g Protein. Nur
-        Vorschläge, nichts davon ist Pflicht.
-      </p>
     </>
   );
 }

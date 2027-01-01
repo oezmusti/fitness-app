@@ -58,7 +58,7 @@ export function NutritionSection() {
           onClick={() => goTo({ page: 'addFood', meal: getMealForCurrentTime() })}
         />
       </SectionTitle>
-      <section className="panel">
+      <section className="panel panel-gradient">
         <div className="nutrition-overview">
           <CalorieRing eaten={eaten.kcal} goal={dailyGoal.kcal} />
           <div className="macros">
