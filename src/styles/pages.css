@@ -87,7 +87,7 @@
 
 .macros {
   display: grid;
-  gap: 9px;
+  gap: 8px;
 }
 
 .macros > div {

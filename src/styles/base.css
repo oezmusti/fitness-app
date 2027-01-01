@@ -12,6 +12,8 @@
   --danger: #ffab9b;
   --warm-up: #ffc56b;
   --success: #7fe0b0;
+  --gradientA: #0c1b40a6;
+  --gradientB: #0c1b4000;
   --glass-edge: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #ffffff12;
   --glass-filter: blur(26px) saturate(190%);
 }

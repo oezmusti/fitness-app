@@ -10,6 +10,10 @@ main > .stats {
   padding: 0 16px;
 }
 
+.panel-gradient {
+  background: linear-gradient(180deg, var(--gradientA) 0%, var(--gradientB) 100%);
+}
+
 .panel {
   padding: 14px 16px;
 }
