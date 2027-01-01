@@ -1,3 +1,7 @@
+* {
+  scroll-behavior: smooth;
+}
+
 /* Landingpage im normalen Browser */
 .landing {
   max-width: 520px;
@@ -96,9 +100,21 @@
   margin-top: 8px;
 }
 
+.install-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 @media (min-width: 860px) {
   .landing {
     max-width: 880px;
+  }
+
+  .install-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
   }
 
   .landing-hero {

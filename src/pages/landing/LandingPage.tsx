@@ -9,6 +9,7 @@ import { showToast } from '../../stores/toast';
 import { Sources } from '../settings/Sources';
 import { ExistingEntries } from './ExistingEntries';
 import { InstallSteps } from './InstallSteps';
+import { installApp } from '../../services/install';
 
 const INSTALL_SECTION_ID = 'installieren';
 
@@ -54,9 +55,12 @@ const Hero = () => (
         Boost ist kostenlos, ohne Konto und ohne Werbung. Du installierst es direkt aus dem Browser, einen App
         Store brauchst du nicht.
       </p>
-      <Button onClick={() => document.getElementById(INSTALL_SECTION_ID)?.scrollIntoView()}>
-        Auf dem iPhone installieren
-      </Button>
+      <div className="install-buttons">
+        <Button onClick={() => document.getElementById(INSTALL_SECTION_ID)?.scrollIntoView()}>
+          Auf dem iPhone installieren
+        </Button>
+        <Button onClick={installApp}>Auf Android installieren</Button>
+      </div>
     </div>
     <img
       src="landing/app.png"
