@@ -256,6 +256,17 @@ p.row.muted {
   flex: none;
 }
 
+.tag.done {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tag .icon {
+  width: 16px;
+  height: 16px;
+}
+
 .split-row {
   display: flex;
   justify-content: space-between;

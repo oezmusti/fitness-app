@@ -1,5 +1,13 @@
-import type { IsoMonth } from '../types';
-import { addMonths, currentMonth, formatMonth } from '../utils/dates';
+import type { IsoDate, IsoMonth } from '../types';
+import {
+  addDays,
+  addMonths,
+  currentMonth,
+  firstDayOfWeek,
+  formatDate,
+  formatMonth,
+  today,
+} from '../utils/dates';
 import { IconButton } from './buttons';
 
 interface DateSwitcherProps {
@@ -32,5 +40,27 @@ export const MonthSwitcher = ({ month, onChange }: MonthSwitcherProps) => (
     nextLabel="Nächster Monat"
     isLast={month >= currentMonth()}
     onChange={step => onChange(addMonths(month, step))}
+  />
+);
+
+function formatWeek(monday: IsoDate): string {
+  const currentMonday = firstDayOfWeek(today());
+  if (monday === currentMonday) return 'Diese Woche';
+  if (monday === addDays(currentMonday, -7)) return 'Letzte Woche';
+  return `${formatDate(monday)} – ${formatDate(addDays(monday, 6))}`;
+}
+
+interface WeekSwitcherProps {
+  monday: IsoDate;
+  onChange: (monday: IsoDate) => void;
+}
+
+export const WeekSwitcher = ({ monday, onChange }: WeekSwitcherProps) => (
+  <DateSwitcher
+    label={formatWeek(monday)}
+    previousLabel="Vorherige Woche"
+    nextLabel="Nächste Woche"
+    isLast={monday >= firstDayOfWeek(today())}
+    onChange={step => onChange(addDays(monday, step * 7))}
   />
 );

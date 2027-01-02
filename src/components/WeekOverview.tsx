@@ -1,12 +1,12 @@
 import { useAppData } from '../stores/appData';
 import { goTo } from '../stores/navigation';
-import { addDays, formatDate, getWeekdayIndex, LONG_DATE, today, WEEKDAYS } from '../utils/dates';
+import { addDays, firstDayOfWeek, formatDate, LONG_DATE, today, WEEKDAYS } from '../utils/dates';
 import { classNames } from '../utils/dom';
 
 /** Die aktuelle Woche, Trainingstage sind markiert. */
 export function WeekOverview() {
   const { workouts } = useAppData();
-  const monday = addDays(today(), -getWeekdayIndex(today()));
+  const monday = firstDayOfWeek(today());
   return (
     <div className="week">
       {WEEKDAYS.map((weekday, index) => {

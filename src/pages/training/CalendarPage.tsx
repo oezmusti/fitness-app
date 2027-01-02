@@ -1,12 +1,11 @@
 import { TextButton } from '../../components/buttons';
 import { MonthSwitcher } from '../../components/DateSwitcher';
 import { ExerciseRow } from '../../components/exerciseRows';
-import { Icon } from '../../components/Icon';
 import { PageHeader, SectionTitle } from '../../components/layout';
 import { getEntriesOfMonth } from '../../domain/monthlyReport';
-import { formatPerformance, formatSets, formatVolume } from '../../domain/training';
+import { formatPerformance, formatSets } from '../../domain/training';
 import { useAppData } from '../../stores/appData';
-import { goTo, updateView, type ViewOf } from '../../stores/navigation';
+import { updateView, type ViewOf } from '../../stores/navigation';
 import type { IsoDate, IsoMonth, Workout } from '../../types';
 import {
   addDays,
@@ -22,28 +21,12 @@ import {
 import { classNames } from '../../utils/dom';
 import { pluralize } from '../../utils/format';
 import { TrainingTabs } from './TrainingTabs';
+import { WorkoutRow } from './WorkoutRow';
 
 const MAX_LABEL_LENGTH = 7;
 
 /** „Brust & Rücken“ wird im Kalender zu „Brust“. */
 const shortenUnitName = (name = '') => name.split(/[\s,&]+/)[0]?.slice(0, MAX_LABEL_LENGTH);
-
-const WorkoutRow = ({ workout }: { workout: Workout }) => (
-  <button
-    type="button"
-    className="row"
-    onClick={() => goTo({ page: 'workoutSummary', workoutId: workout.id })}
-  >
-    <div>
-      <b>{workout.unit}</b>
-      <span className="muted number">{formatVolume(workout.exercises)}</span>
-    </div>
-    <span className="muted">
-      {formatDate(workout.date, { weekday: 'short', day: 'numeric', month: 'short' })}
-    </span>
-    <Icon name="next" />
-  </button>
-);
 
 interface CalendarDayProps {
   date: IsoDate;

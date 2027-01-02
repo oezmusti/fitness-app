@@ -40,7 +40,11 @@ export type PickerView = {
 
 export type View =
   | { page: 'today' }
-  | { page: 'training' }
+  | {
+      page: 'training';
+      /** Montag einer früheren Woche, ohne Angabe die aktuelle */
+      monday?: IsoDate;
+    }
   | { page: 'todayOnly'; isAtHome?: boolean }
   | { page: 'unit'; planId: string; unitIndex: number }
   | { page: 'plan'; planId: string }

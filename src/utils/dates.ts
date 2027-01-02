@@ -44,6 +44,9 @@ export const lastDayOfMonth = (isoMonth: IsoMonth): IsoDate =>
 /** Montag = 0, Sonntag = 6 */
 export const getWeekdayIndex = (isoDate: IsoDate) => (parseIsoDate(isoDate).getDay() + 6) % 7;
 
+/** Der Montag der Woche, in der dieser Tag liegt */
+export const firstDayOfWeek = (isoDate: IsoDate): IsoDate => addDays(isoDate, -getWeekdayIndex(isoDate));
+
 export function formatDate(
   isoDate: IsoDate,
   options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' },

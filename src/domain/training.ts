@@ -8,6 +8,7 @@ import type {
   PlannedExercise,
   Workout,
 } from '../types';
+import { addDays, firstDayOfWeek, today } from '../utils/dates';
 import { formatNumber, parseNumber, pluralize } from '../utils/format';
 import {
   createIntervals,
@@ -27,15 +28,25 @@ export const getActivePlan = ({ plans, activePlanId }: AppData) =>
 
 export const findPlan = ({ plans }: AppData, planId: string) => plans.find(plan => plan.id === planId);
 
-/** Position der Einheit, die nach dem letzten Training an der Reihe ist */
-export function getNextUnitIndex(data: AppData): number {
-  const units = getActivePlan(data)?.units ?? [];
-  for (const workout of [...data.workouts].reverse()) {
-    const index = units.findIndex(unit => unit.name === workout.unit);
-    if (index >= 0) return (index + 1) % units.length;
-  }
-  return 0;
+/**
+ * Der aktive Plan in der Woche, in der date liegt. Montags beginnt er von vorne.
+ * unitWorkouts enthält zu jeder Einheit ihr Training, undefined heißt: nicht trainiert.
+ * Gibt es einen Namen mehrmals im Plan, braucht jede dieser Einheiten ein eigenes Training.
+ */
+export function getPlanWeek(data: AppData, date = today()) {
+  const monday = firstDayOfWeek(date);
+  const sunday = addDays(monday, 6);
+  const otherWorkouts = data.workouts.filter(workout => workout.date >= monday && workout.date <= sunday);
+  const unitWorkouts = (getActivePlan(data)?.units ?? []).map(({ name }): Workout | undefined => {
+    const index = otherWorkouts.findIndex(workout => workout.unit === name);
+    return index < 0 ? undefined : otherWorkouts.splice(index, 1)[0];
+  });
+  return { unitWorkouts, otherWorkouts };
 }
+
+/** Position der ersten Einheit, die in dieser Woche noch offen ist, oder -1 */
+export const getNextUnitIndex = (data: AppData, date = today()) =>
+  getPlanWeek(data, date).unitWorkouts.indexOf(undefined);
 
 /** Umfang einer Einheit oder eines Trainings, zum Beispiel „5 Übungen · 14 Sätze · 20 Min. Kardio“ */
 export function formatVolume(exercises: (PlannedExercise | PerformedExercise)[]): string {

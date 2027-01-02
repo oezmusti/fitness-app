@@ -19,18 +19,23 @@ export function NextTrainingSection() {
     );
   }
 
-  const nextUnit = getActivePlan(data)?.units[getNextUnitIndex(data)];
+  const units = getActivePlan(data)?.units ?? [];
+  const nextUnit = units[getNextUnitIndex(data)];
+  const isWeekDone = units.length > 0 && !nextUnit;
   const finishedToday = workouts.filter(workout => workout.date === today()).at(-1);
   return (
     <>
-      <SectionTitle title={nextUnit?.name ?? 'Noch keine Einheit'}>
+      <SectionTitle title={nextUnit?.name ?? (isWeekDone ? 'Woche geschafft' : 'Noch keine Einheit')}>
         {nextUnit ? (
           <Button onClick={() => startWorkout(nextUnit)}>Starten</Button>
         ) : (
           <TextButton onClick={() => goTo({ page: 'training' })}>Zum Plan</TextButton>
         )}
       </SectionTitle>
-      {finishedToday && (
+      {isWeekDone && (
+        <p className="muted">Alle Einheiten sind erledigt. Am Montag beginnt dein Plan von vorne.</p>
+      )}
+      {finishedToday && nextUnit && (
         <p className="muted">{finishedToday.unit} ist heute erledigt. Das hier kommt als Nächstes.</p>
       )}
       {nextUnit && <PlannedExerciseList exercises={nextUnit.exercises} />}
