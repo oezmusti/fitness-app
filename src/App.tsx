@@ -26,6 +26,7 @@ import { CalendarPage } from './pages/training/CalendarPage';
 import { ExercisePage } from './pages/training/ExercisePage';
 import { ExercisePickerPage } from './pages/training/ExercisePickerPage';
 import { ExercisesPage } from './pages/training/ExercisesPage';
+import { OwnExercisePage } from './pages/training/OwnExercisePage';
 import { PlanPage } from './pages/training/PlanPage';
 import { RestTimer } from './pages/training/RestTimer';
 import { TodayOnlyPage } from './pages/training/TodayOnlyPage';
@@ -48,6 +49,7 @@ const PAGES: { [Page in PageName]: ComponentType<{ view: ViewOf<Page> }> } = {
   exercises: ExercisesPage,
   exercise: ExercisePage,
   exercisePicker: ExercisePickerPage,
+  ownExercise: OwnExercisePage,
   workout: WorkoutPage,
   workoutFinished: WorkoutFinishedPage,
   workoutSummary: WorkoutSummaryPage,

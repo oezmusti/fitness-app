@@ -30,9 +30,29 @@ const DEFAULT_VOLUME = { sets: 3, reps: '8–12' };
 
 const exercisesByName = new Map(exercises.map(exercise => [exercise.name, exercise]));
 
-export const findExercise = (name: string): Exercise | undefined => exercisesByName.get(name);
+let ownExercisesByName = new Map<string, Exercise>();
 
-export const isBodyweightExercise = (name: string) => BODYWEIGHT_PATTERN.test(name);
+/** Macht eigene Übungen überall auffindbar. Das ruft stores/appData.ts bei jeder Änderung auf. */
+export function registerOwnExercises(ownExercises: Exercise[] = []) {
+  ownExercisesByName = new Map(ownExercises.map(exercise => [exercise.name, exercise]));
+}
+
+export const isOwnExercise = (name: string) => ownExercisesByName.has(name);
+
+/** Eigene Übungen gehen vor, falls eine spätere Version eine mit gleichem Namen mitbringt. */
+export const findExercise = (name: string): Exercise | undefined =>
+  ownExercisesByName.get(name) ?? exercisesByName.get(name);
+
+/** Eigene Übungen und alle aus der App, jeder Name nur einmal */
+export function getAllExercises(ownExercises: Exercise[] = []): Exercise[] {
+  const ownNames = new Set(ownExercises.map(exercise => exercise.name));
+  return [...ownExercises, ...exercises.filter(exercise => !ownNames.has(exercise.name))];
+}
+
+export function isBodyweightExercise(name: string): boolean {
+  const isMarked = findExercise(name)?.isBodyweight;
+  return isMarked ?? (!isOwnExercise(name) && BODYWEIGHT_PATTERN.test(name));
+}
 
 /** Muskeln einer Übung mit ihrer Belastung, der wichtigste zuerst */
 export const getMuscleLoads = (exerciseName: string) =>

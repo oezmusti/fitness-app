@@ -20,11 +20,12 @@ export async function exportPlan(plan: TrainingPlan) {
 /** Fügt den Plan aus der Datei hinzu. Vorhandene Pläne und der aktive Plan bleiben, wie sie sind. */
 export async function importPlan(file: File) {
   try {
-    const plan = parsePlanFile(await file.text());
+    const { plan, newExercises } = parsePlanFile(await file.text());
     const planNames = getData().plans.map(existingPlan => existingPlan.name);
     const name = getUniqueName(planNames, plan.name);
     updateDataWithUndo(`„${name}“ hinzugefügt.`, data => {
       data.plans.push({ ...plan, name });
+      if (newExercises.length) data.ownExercises = [...(data.ownExercises ?? []), ...newExercises];
     });
   } catch (error) {
     showToast(error instanceof PlanFileError ? error.message : 'Die Datei lässt sich nicht lesen.');

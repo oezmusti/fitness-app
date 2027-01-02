@@ -16,7 +16,7 @@ const INSTALL_SECTION_ID = 'installieren';
 const FEATURES = [
   {
     title: 'Training',
-    text: `Eigene Pläne, ${exercises.length} Übungen mit Bildern und der Vergleich zum letzten Mal.`,
+    text: `Eigene Pläne, ${exercises.length} Übungen mit Anleitung, auch eigene, und der Vergleich zum letzten Mal.`,
   },
   {
     title: 'Ernährung',

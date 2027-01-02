@@ -14,9 +14,9 @@ test('Namen und ids gibt es nur einmal', () => {
   expect(findDuplicates(getAllFoods([]).map(food => food.name))).toEqual([]);
 });
 
-test('jede Übung hat drei Bilder', () => {
+test('jede Übung mit Bild hat alle drei Dateien', () => {
   const files = exercises.flatMap(({ image }) =>
-    ['1', '2', 't'].map(end => `/public/img/${image}-${end}.png`),
+    (image ? ['1', '2', 't'] : []).map(end => `/public/img/${image}-${end}.png`),
   );
   expect(files.filter(file => !imageFiles.includes(file))).toEqual([]);
 });

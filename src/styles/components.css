@@ -130,6 +130,14 @@ svg.icon {
   inset: -5px 0;
 }
 
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 40px 0;
+  text-align: center;
+}
+
 .text-button {
   min-height: 44px;
   color: var(--accent-text);
@@ -334,4 +342,78 @@ p.row.muted {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* Übung ohne Bild */
+span.exercise-thumbnail {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+/* Auswahl mehrerer Werte in einem Formular */
+.multi-select {
+  border-bottom: 1px solid var(--line);
+}
+
+.multi-select-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  text-align: left;
+}
+
+.multi-select-toggle span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-select-toggle .placeholder {
+  color: #8496b8;
+}
+
+.multi-select-toggle::after {
+  content: '';
+  flex: none;
+  margin-left: -4px;
+  border: 5px solid #0000;
+  border-top-color: var(--text-muted);
+  border-bottom: 0;
+}
+
+.multi-select-toggle.open::after {
+  transform: rotate(180deg);
+}
+
+/* Bis an den Rand der Karte, damit man sieht, dass es seitlich weitergeht */
+.multi-select-options {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 2px 16px 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.multi-select-options button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--fill);
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.multi-select-options .active {
+  background: var(--chart);
+  color: #fff;
 }

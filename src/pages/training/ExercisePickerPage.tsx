@@ -7,7 +7,7 @@ import { isCardio } from '../../domain/cardio';
 import { findExercise, planExercise } from '../../domain/exercises';
 import { createCurrentExercise, createCurrentSets, findPlan } from '../../domain/training';
 import { getData, updateData, useAppData } from '../../stores/appData';
-import { goTo, type PickerPurpose, updateView, type View, type ViewOf } from '../../stores/navigation';
+import { goTo, type PickerPurpose, type PickerView, updateView, type View } from '../../stores/navigation';
 import type { AppData } from '../../types';
 import { ExerciseBrowser } from './ExerciseBrowser';
 import { startWorkout } from './startWorkout';
@@ -81,6 +81,7 @@ function SwapExercisePage({ view, exerciseIndex }: { view: PickerView; exerciseI
       <PageHeader title="Übung tauschen" backTo={{ page: 'workout' }} />
       <ExerciseBrowser
         filter={view}
+        picker={view}
         onFilterChange={change => updateView({ page: 'exercisePicker', ...change })}
         replacedExercise={findExercise(currentName)}
         renderExercise={({ name }) => (
@@ -121,6 +122,7 @@ function SelectExercisesPage({ view }: { view: PickerView }) {
       </div>
       <ExerciseBrowser
         filter={view}
+        picker={view}
         onFilterChange={change => updateView({ page: 'exercisePicker', ...change })}
         renderExercise={({ name }) => {
           const isSelected = selectedNames.includes(name);
@@ -140,8 +142,6 @@ function SelectExercisesPage({ view }: { view: PickerView }) {
     </main>
   );
 }
-
-type PickerView = ViewOf<'exercisePicker'>;
 
 export function ExercisePickerPage({ view }: { view: PickerView }) {
   if (view.purpose.type === 'swap') {

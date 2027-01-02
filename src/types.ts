@@ -38,10 +38,14 @@ export interface Exercise {
   location: 'gym' | 'home' | 'both';
   equipment: Equipment;
   muscles: Partial<Record<Muscle, number>>;
+  /** Bei eigenen Übungen darf der Text leer sein. */
   instructions: string;
   hint: string;
-  image: string;
+  /** Ohne Bild erscheint ein Symbol. */
+  image?: string;
   showsSimilarExercise?: boolean;
+  /** Ohne Zusatzgewicht: Es zählen die Wiederholungen. */
+  isBodyweight?: boolean;
   /** Nur bei Kardio: die Eingabefelder, zuerst immer die Dauer */
   cardioFields?: CardioField[];
 }
@@ -236,6 +240,7 @@ export interface AppData {
   currentWorkout: CurrentWorkout | null;
   foodLog: FoodLogEntry[];
   ownFoods: OwnFood[];
+  ownExercises?: Exercise[];
   weights: WeightEntry[];
   profile?: Profile;
   dailyGoal: DailyGoal;

@@ -9,6 +9,7 @@
 import { produce } from 'immer';
 import { create } from 'zustand';
 import { isPreview, preview } from '../config';
+import { registerOwnExercises } from '../domain/exercises';
 import { createEmptyData } from '../domain/initialData';
 import { openDatabase, readStorage, writeStorage } from '../storage/database';
 import { fromStorageFormat, toStorageFormat } from '../storage/storageFormat';
@@ -16,6 +17,9 @@ import type { AppData } from '../types';
 import { showToast } from './toast';
 
 export const useAppData = create<AppData>(createEmptyData);
+
+// Läuft vor dem Neuzeichnen, weil es vor allen Komponenten angemeldet ist
+useAppData.subscribe(({ ownExercises }) => registerOwnExercises(ownExercises));
 
 export const getData = () => useAppData.getState();
 

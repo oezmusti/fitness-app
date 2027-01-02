@@ -1,11 +1,18 @@
 import type { ReactNode } from 'react';
+import { Button, LinkRow } from '../../components/buttons';
 import { SectionTitle } from '../../components/layout';
 import { Chips, type Option } from '../../components/OptionButtons';
-import { exercises } from '../../data/exercises';
 import { isCardio } from '../../domain/cardio';
-import { getMainMuscle, MUSCLE_GROUPS, type MuscleGroup } from '../../domain/exercises';
+import {
+  getAllExercises,
+  getMainMuscle,
+  isOwnExercise,
+  MUSCLE_GROUPS,
+  type MuscleGroup,
+} from '../../domain/exercises';
 import { matchesSearch, toSearchWords } from '../../domain/foodSearch';
-import type { ExerciseFilterState } from '../../stores/navigation';
+import { useAppData } from '../../stores/appData';
+import { type ExerciseFilterState, goTo, type PickerView } from '../../stores/navigation';
 import type { Exercise, Muscle } from '../../types';
 
 type MuscleGroupFilter = NonNullable<ExerciseFilterState['muscleGroup']> | 'all';
@@ -23,6 +30,7 @@ const EQUIPMENT_OPTIONS: Option<EquipmentFilter>[] = [
   { value: 'cable', label: 'Kabel' },
   { value: 'free', label: 'Frei' },
   { value: 'home', label: 'Zuhause' },
+  { value: 'own', label: 'Eigene' },
 ];
 
 type SectionName = Muscle | 'Kardio';
@@ -40,10 +48,14 @@ function getSectionsOfGroup(group: ExerciseFilterState['muscleGroup']): SectionN
 
 function matchesEquipment(exercise: Exercise, equipment: ExerciseFilterState['equipment']) {
   if (!equipment) return true;
+  if (equipment === 'own') return isOwnExercise(exercise.name);
   return equipment === 'home' ? exercise.location !== 'gym' : exercise.equipment === equipment;
 }
 
-function filterExercises({ search = '', muscleGroup, equipment }: ExerciseFilterState) {
+function filterExercises(
+  exercises: Exercise[],
+  { search = '', muscleGroup, equipment }: ExerciseFilterState,
+) {
   const searchWords = toSearchWords(search);
   const sections = getSectionsOfGroup(muscleGroup);
   return exercises.filter(
@@ -79,6 +91,8 @@ interface ExerciseBrowserProps {
   renderExercise: (exercise: Exercise) => ReactNode;
   /** Beim Tauschen: Passender Ersatz für diese Übung steht oben. */
   replacedExercise?: Exercise;
+  /** In der Auswahl: Eine neu angelegte Übung kommt dorthin zurück. */
+  picker?: PickerView;
 }
 
 /** Alle Übungen nach Muskeln gruppiert, Kardio am Ende, mit Suche und Filtern */
@@ -87,11 +101,16 @@ export function ExerciseBrowser({
   onFilterChange,
   renderExercise,
   replacedExercise,
+  picker,
 }: ExerciseBrowserProps) {
   const { search = '', muscleGroup = 'all', equipment = 'all' } = filter;
-  const foundExercises = filterExercises(filter).filter(exercise => exercise !== replacedExercise);
+  const { ownExercises } = useAppData();
+  const foundExercises = filterExercises(getAllExercises(ownExercises), filter).filter(
+    exercise => exercise !== replacedExercise,
+  );
   const isReplacement = (exercise: Exercise) => exercise.slot === replacedExercise?.slot;
   const otherExercises = foundExercises.filter(exercise => !isReplacement(exercise));
+  const createExercise = () => goTo({ page: 'ownExercise', suggestedName: search.trim(), picker });
 
   return (
     <>
@@ -112,6 +131,16 @@ export function ExerciseBrowser({
         value={equipment}
         onChange={value => onFilterChange({ equipment: value === 'all' ? undefined : value })}
       />
+
+      <div className="list">
+        <LinkRow
+          title="Eigene Übung anlegen"
+          description="Falls deine Übung hier fehlt"
+          icon="plus"
+          onClick={createExercise}
+        />
+      </div>
+
       <div>
         <ExerciseGroup
           title="Passender Ersatz"
@@ -126,7 +155,12 @@ export function ExerciseBrowser({
             renderExercise={renderExercise}
           />
         ))}
-        {foundExercises.length === 0 && <p className="note">Keine Übung gefunden.</p>}
+        {foundExercises.length === 0 && (
+          <div className="empty-state">
+            <p className="muted">Keine Übung gefunden.</p>
+            <Button onClick={createExercise}>Eigene Übung anlegen</Button>
+          </div>
+        )}
       </div>
     </>
   );

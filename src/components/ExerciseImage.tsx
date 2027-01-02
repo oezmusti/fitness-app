@@ -3,6 +3,7 @@ import { preview } from '../config';
 import { findExercise } from '../domain/exercises';
 import type { Exercise } from '../types';
 import { classNames } from '../utils/dom';
+import { Icon } from './Icon';
 
 const FRAME_DURATION = 1200;
 
@@ -10,18 +11,20 @@ type ImageVariant = 'thumbnail' | 'start' | 'end';
 
 const FILE_ENDINGS: Record<ImageVariant, string> = { thumbnail: 't', start: '1', end: '2' };
 
-function getImageUrl(exercise: Exercise, variant: ImageVariant) {
-  const fileName = `${exercise.image}-${FILE_ENDINGS[variant]}`;
+function getImageUrl(image: string, variant: ImageVariant) {
+  const fileName = `${image}-${FILE_ENDINGS[variant]}`;
   return preview?.images[fileName] ?? `${import.meta.env.BASE_URL}img/${fileName}.png`;
 }
 
 export function ExerciseThumbnail({ name }: { name: string }) {
   const exercise = findExercise(name);
-  if (!exercise) return <span className="exercise-thumbnail" />;
+  if (!exercise?.image) {
+    return <span className="exercise-thumbnail">{exercise && <Icon name="dumbbell" />}</span>;
+  }
   return (
     <img
       className="exercise-thumbnail"
-      src={getImageUrl(exercise, 'thumbnail')}
+      src={getImageUrl(exercise.image, 'thumbnail')}
       width="40"
       height="40"
       alt=""
@@ -51,6 +54,8 @@ export function ExerciseAnimation({ exercise }: { exercise: Exercise }) {
     };
   }, [exercise]);
 
+  if (!exercise.image) return null;
+
   return (
     <div
       ref={ref}
@@ -58,8 +63,8 @@ export function ExerciseAnimation({ exercise }: { exercise: Exercise }) {
       role="img"
       aria-label={`Bewegungsablauf ${exercise.name}`}
     >
-      <img src={getImageUrl(exercise, 'start')} width="200" height="200" alt="" />
-      <img src={getImageUrl(exercise, 'end')} width="200" height="200" alt="" />
+      <img src={getImageUrl(exercise.image, 'start')} width="200" height="200" alt="" />
+      <img src={getImageUrl(exercise.image, 'end')} width="200" height="200" alt="" />
     </div>
   );
 }

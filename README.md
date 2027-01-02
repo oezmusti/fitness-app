@@ -4,7 +4,8 @@ Web-App für Training und Ernährung. Läuft auf dem iPhone vom Home-Bildschirm,
 
 - Trainingspläne, Sätze mit Kilo und Wiederholungen, Vergleich und Monatsanalyse
 - Kardio mit Dauer, Tempo, Steigung, Strecke oder Stufe, auch in mehreren Abschnitten
-- 129 Übungen mit Bildern, Anleitung und Muskelfigur
+- 237 Übungen mit Anleitung und Muskelfigur, fast alle mit Bildern
+- Eigene Übungen anlegen, auch für Kardio
 - 56 Rezepte zum Kochen, tägliche Essensideen, Tagebuch mit Kalorien und Protein
 - Kalorien- und Proteinbedarf nach Mifflin-St. Jeor, Ziel wählbar
 - Barcode-Scan über Open Food Facts
@@ -73,7 +74,7 @@ vite-plugins/    Erzeugt beim Build den Offline-Speicher
 | ---------------------------- | --------------------------------------------------------------------- |
 | Farben ändern                | `src/styles/base.css`                                                 |
 | ein Rezept ergänzen          | `src/data/recipes.ts`                                                 |
-| eine Übung ergänzen          | `src/data/exercises.ts`, Bilder in `public/img`                       |
+| eine Übung ergänzen          | `src/data/exercises.ts`, Bilder in `public/img` (optional)            |
 | die Startseite ändern        | `src/pages/today/TodayPage.tsx`                                       |
 | den Instagram-Kontakt ändern | `src/config.ts`                                                       |
 | die Landingpage ändern       | `src/pages/landing/LandingPage.tsx`                                   |

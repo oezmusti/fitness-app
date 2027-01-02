@@ -64,8 +64,18 @@ function LegendEntry({ type, title, muscles }: { type: string; title: string; mu
 }
 
 /** Körper von vorn und hinten mit den Muskeln, die diese Übungen trainieren */
-export function MuscleFigure({ exerciseNames }: { exerciseNames: string[] }) {
-  const loads = getHighestLoads(exerciseNames);
+export const MuscleFigure = ({ exerciseNames }: { exerciseNames: string[] }) => (
+  <MuscleLoadFigure loads={getHighestLoads(exerciseNames)} emptyText="Noch keine Übung gewählt." />
+);
+
+interface MuscleLoadFigureProps {
+  loads: Map<Muscle, number>;
+  /** Steht neben der Figur, solange kein Muskel markiert ist. */
+  emptyText: string;
+}
+
+/** Dieselbe Figur für einzeln gewählte Muskeln */
+export function MuscleLoadFigure({ loads, emptyText }: MuscleLoadFigureProps) {
   const getMusclesWithLoad = (load: number) =>
     [...loads].filter(entry => entry[1] === load).map(([muscle]) => muscle);
 
@@ -79,7 +89,7 @@ export function MuscleFigure({ exerciseNames }: { exerciseNames: string[] }) {
         </svg>
       ))}
       <div>
-        {loads.size === 0 && <p className="muted">Noch keine Übung gewählt.</p>}
+        {loads.size === 0 && <p className="muted">{emptyText}</p>}
         <LegendEntry type="direct" title="Direkt" muscles={getMusclesWithLoad(TRAINED_DIRECTLY)} />
         <LegendEntry type="supporting" title="Unterstützt" muscles={getMusclesWithLoad(SUPPORTING)} />
       </div>

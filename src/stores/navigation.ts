@@ -5,7 +5,7 @@
   So sieht eine Seite nach „Zurück“ wieder genauso aus wie vorher.
 */
 import { create } from 'zustand';
-import type { MuscleGroup } from '../domain/exercises';
+import { findExercise, type MuscleGroup } from '../domain/exercises';
 import type { FoodSource } from '../domain/foodSearch';
 import { findPlan } from '../domain/training';
 import type { AppData, Equipment, FoodPortion, IsoDate, IsoMonth, Meal, ScannedFood } from '../types';
@@ -15,7 +15,7 @@ import { closeMealSheet } from './mealSheet';
 export interface ExerciseFilterState {
   search?: string;
   muscleGroup?: MuscleGroup | 'Kardio';
-  equipment?: Equipment | 'home';
+  equipment?: Equipment | 'home' | 'own';
 }
 
 /** Wozu Übungen ausgewählt werden */
@@ -32,6 +32,12 @@ export interface FoodEntryState {
   query?: string;
 }
 
+export type PickerView = {
+  page: 'exercisePicker';
+  purpose: PickerPurpose;
+  selectedNames: string[];
+} & ExerciseFilterState;
+
 export type View =
   | { page: 'today' }
   | { page: 'training' }
@@ -41,7 +47,15 @@ export type View =
   | { page: 'calendar'; month?: IsoMonth; selectedDate?: IsoDate }
   | ({ page: 'exercises' } & ExerciseFilterState)
   | { page: 'exercise'; exerciseName: string }
-  | ({ page: 'exercisePicker'; purpose: PickerPurpose; selectedNames: string[] } & ExerciseFilterState)
+  | PickerView
+  | {
+      page: 'ownExercise';
+      /** Gesetzt beim Bearbeiten, sonst entsteht eine neue Übung */
+      exerciseName?: string;
+      suggestedName?: string;
+      /** Auswahl, aus der heraus die Übung angelegt wird */
+      picker?: PickerView;
+    }
   | { page: 'workout' }
   | { page: 'workoutFinished'; workoutId: string }
   | { page: 'workoutSummary'; workoutId: string }
@@ -93,7 +107,13 @@ const MAIN_PAGES: PageName[] = [
 ];
 
 /** Seiten, auf die „Zurück“ nicht führt */
-const PAGES_WITHOUT_RETURN: PageName[] = ['barcode', 'newProduct', 'exercisePicker', 'workoutFinished'];
+const PAGES_WITHOUT_RETURN: PageName[] = [
+  'barcode',
+  'newProduct',
+  'exercisePicker',
+  'ownExercise',
+  'workoutFinished',
+];
 
 const MAX_HISTORY_LENGTH = 30;
 
@@ -136,6 +156,11 @@ function isAvailable(view: View, data: AppData): boolean {
       return Boolean(findPlan(data, view.planId));
     case 'unit':
       return Boolean(findPlan(data, view.planId)?.units[view.unitIndex]);
+    case 'exercise':
+      return (
+        Boolean(findExercise(view.exerciseName)) ||
+        data.workouts.some(({ exercises }) => exercises.some(({ name }) => name === view.exerciseName))
+      );
     case 'workoutSummary':
       return data.workouts.some(workout => workout.id === view.workoutId);
     default:
@@ -183,8 +208,12 @@ export function goTo(view: View) {
 
 /** Geht eine Seite zurück. Ohne Verlauf öffnet sich die Ersatzseite. */
 export function goBack(fallback: View) {
-  const { history } = useNavigation.getState();
-  const index = history.findLastIndex(visit => isAvailable(visit.view, getData()));
+  const { view: currentView, history } = useNavigation.getState();
+  // Wer beim Anlegen einer Übung abbricht, behält seine bisherige Auswahl
+  const isPickerNext = currentView.page === 'ownExercise' && history.at(-1)?.view.page === 'exercisePicker';
+  const index = isPickerNext
+    ? history.length - 1
+    : history.findLastIndex(visit => isAvailable(visit.view, getData()));
   const visit = history[index];
   if (visit) showPage({ ...visit, transition: 'slide-back', history: history.slice(0, index) });
   else goTo(fallback);

@@ -23,6 +23,7 @@ const TAB_OF_PAGE: Record<PageName, TabPage> = {
   calendar: 'training',
   exercises: 'training',
   exercise: 'training',
+  ownExercise: 'training',
   exercisePicker: 'training',
   workout: 'training',
   workoutFinished: 'training',

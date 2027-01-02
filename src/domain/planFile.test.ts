@@ -14,9 +14,10 @@ const plan: TrainingPlan = {
 };
 
 test('ein weitergegebener Plan kommt vollständig an und bekommt eine eigene id', () => {
-  const importedPlan = parsePlanFile(createPlanFileContent(plan));
+  const { plan: importedPlan, newExercises } = parsePlanFile(createPlanFileContent(plan));
   expect(importedPlan).toEqual({ ...plan, id: expect.any(String) });
   expect(importedPlan.id).not.toBe(plan.id);
+  expect(newExercises).toEqual([]);
 });
 
 test('die Datei enthält nur den Plan', () => {
